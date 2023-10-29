@@ -4,18 +4,23 @@ import {BsCloudUpload}  from 'react-icons/bs';
 import axios from "axios";
 function mainInfoScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const API_URL = 'http://localhost:8000/zzz/clients/fileAdd';
-  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+  const API_URL = 'http://localhost:8000/zzz/clients/upload';
+  const handleFileChange =async  (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files && event.target.files[0];
-    if (file) {
-      // Handle the selected file (e.g., upload it to the server)
-      axios.post(API_URL, file,{
-         headers:{'Content-Type': 'multipart/form-data'}
-      }).then(res=>{
-        console.log('file status', res);
-      })
-      console.log('Selected file:', file);
+  if (file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      const response = await axios.post(API_URL, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data', // Axios will automatically generate the boundary string
+        },
+      });
+      console.log('File uploaded successfully:', response);
+    } catch (error) {
+      console.error('Error uploading file:', error);
     }
+  }
   };
 
   const handleButtonClick = () => {
@@ -35,6 +40,7 @@ function mainInfoScreen() {
                     <button className="search-button"><GoSearch/></button>
                     <button  className="clear-button" onClick={handleButtonClick}><BsCloudUpload/>
                     <input
+                            name="file"
                             type="file"
                             onChange={handleFileChange}
                             ref={fileInputRef}

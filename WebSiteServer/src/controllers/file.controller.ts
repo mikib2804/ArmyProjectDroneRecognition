@@ -1,12 +1,7 @@
-import express, { Request, Response } from "express";
-const multer = require("multer");
-const upload = multer({ dest: "uploads/" });
-
-
-export const fileUpload = async (req: Request, res: Response) => {
+import express, { Request, Response, NextFunction } from 'express';const multer = require("multer");
+export const fileToUpload = async (req: Request, res: Response) => {
     try {
-        console.log("working ",req);
-        
+      console.log(req.file, req.body)
       if (!req.body) {
         return res.status(200).json({ message: "NotVideo" });
       }
