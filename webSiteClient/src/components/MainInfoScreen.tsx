@@ -5,32 +5,41 @@ import axios from "axios";
 function mainInfoScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const API_URL = 'http://localhost:8000/zzz/clients';
-  const [fileUrl, setFileUrl] = useState<string>('');
-  const [filePath, setFilePath] = useState('');
+  const [fileURL, setFileURL] = useState<string | null>(null);
+  const [fileName,setFileName]=useState('');
   const handleFileChange =async  (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files && event.target.files[0];
-  if (file) {
-    const formData = new FormData();
-    formData.append('file', file);
-    try {
-      const response = await axios.post(`${API_URL}/upload`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data', // Axios will automatically generate the boundary string
-        },
-      });
-      console.log('File uploaded successfully:', response);
-    } catch (error) {
-      console.error('Error uploading file:', error);
+    if (file) {
+      const formData = new FormData();
+      formData.append('file', file);
+      try {
+        const response = await axios.post(`${API_URL}/upload`, formData, {
+          headers: {
+            'Content-Type': 'multipart/form-data', // Axios will automatically generate the boundary string
+          },
+        });
+        console.log('File uploaded successfully:', response);
+      } catch (error) {
+        console.error('Error uploading file:', error);
+      }
     }
-  }
   };
   const handleGetEditedFIle = async (e: React.FormEvent) => {
-    const fileName = '1698615506032_monopoly.png';
+    const fileName = '1698615665765_180386 (1080p).mp4';
     console.log('hello');
     
     try {
-      const response = await axios.get(`${API_URL}/getEdited?fileName=${fileName}`);
-      console.log('Response:', response.data);
+      const response = await axios.get(`${API_URL}/getEdited?fileName=${fileName}`,{
+        responseType: 'arraybuffer',
+        // Set responseType to 'arraybuffer' to receive binary data
+      });
+      console.log('Response data:', response.data);
+      console.log('Content-Type:', response.headers['content-type']);
+      const blob = new Blob([response.data]);
+      const objectURL = URL.createObjectURL(blob);
+      console.log(objectURL);
+      
+      setFileURL(objectURL);
     } catch (error) {
       console.error('Error:', error);
     }
@@ -62,44 +71,15 @@ function mainInfoScreen() {
                 </div>
             </div>
             <div className="contantPlace">
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-
-
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
-                sfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasdsfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasdsfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasdsfdsdfsdfsdkfndsfndsfndsjffffffffffffffff<br/>asdasdasdasdsadasd
+              <div className="VideoPlays"></div>
+                {fileURL && (
+                  <div className="videoDiv">
+                    <video  width="100%" height="100%" controls>
+                      <source src={fileURL} type="video/mp4" />
+                      Your browser does not support the video tag.
+                    </video>
+                  </div>
+                )}
             </div>
         </div>
         <div className="footer-content">

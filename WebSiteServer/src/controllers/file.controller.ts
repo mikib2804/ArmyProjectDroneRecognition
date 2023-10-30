@@ -15,16 +15,16 @@ export const fileToUpload = async (req: Request, res: Response) => {
   export const GetEditedFile = async (req: Request, res: Response) => {
     console.log(req.query)
     const fileName = req.query.fileName;
-    console.log('Received file name:', fileName); 
-          fs.readFile(`uploads/${fileName}`, 'utf8', (err: any, file: any) => {
-            if (err) {
-              console.error('Error reading the file:', err);
-              return res.status(500).send('Error reading the file');
-            }
-            return res.status(200).json({ message: "foundVid"+fileName,file });
-          });
-        
-
+    console.log('Reading file:', `uploads/${fileName}`);
+    fs.readFile(`uploads/${fileName}`, (err: any, file: any) => {
+      if (err) {
+        console.error('Error reading the file:', err);
+        return res.status(500).send('Error reading the file');
+      }
+      console.log('File read successfully');
+      res.setHeader('Content-Type', 'video/mp4');
+      return res.status(200).send(file);
+    });
   };
   
 
