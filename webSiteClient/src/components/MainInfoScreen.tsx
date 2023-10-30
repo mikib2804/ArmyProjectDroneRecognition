@@ -4,14 +4,16 @@ import {BsCloudUpload}  from 'react-icons/bs';
 import axios from "axios";
 function mainInfoScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const API_URL = 'http://localhost:8000/zzz/clients/upload';
+  const API_URL = 'http://localhost:8000/zzz/clients';
+  const [fileUrl, setFileUrl] = useState<string>('');
+  const [filePath, setFilePath] = useState('');
   const handleFileChange =async  (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files && event.target.files[0];
   if (file) {
     const formData = new FormData();
     formData.append('file', file);
     try {
-      const response = await axios.post(API_URL, formData, {
+      const response = await axios.post(`${API_URL}/upload`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data', // Axios will automatically generate the boundary string
         },
@@ -22,7 +24,17 @@ function mainInfoScreen() {
     }
   }
   };
-
+  const handleGetEditedFIle = async (e: React.FormEvent) => {
+    const fileName = '1698615506032_monopoly.png';
+    console.log('hello');
+    
+    try {
+      const response = await axios.get(`${API_URL}/getEdited?fileName=${fileName}`);
+      console.log('Response:', response.data);
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
   const handleButtonClick = () => {
     if (fileInputRef.current) {
       fileInputRef.current.click(); // Trigger the file input click event
@@ -42,7 +54,7 @@ function mainInfoScreen() {
                     <input
                             name="file"
                             type="file"
-                            onChange={handleFileChange}
+                            onChange={handleGetEditedFIle}
                             ref={fileInputRef}
                             style={{ display: 'none' }} // Hide the default file input
                         />

@@ -1,4 +1,6 @@
 import express, { Request, Response, NextFunction } from 'express';const multer = require("multer");
+const fs = require('fs');
+const path = './uploads'
 export const fileToUpload = async (req: Request, res: Response) => {
     try {
       console.log(req.file, req.body)
@@ -10,3 +12,19 @@ export const fileToUpload = async (req: Request, res: Response) => {
       console.error(err);
     }
   };
+  export const GetEditedFile = async (req: Request, res: Response) => {
+    console.log(req.query)
+    const fileName = req.query.fileName;
+    console.log('Received file name:', fileName); 
+          fs.readFile(`uploads/${fileName}`, 'utf8', (err: any, file: any) => {
+            if (err) {
+              console.error('Error reading the file:', err);
+              return res.status(500).send('Error reading the file');
+            }
+            return res.status(200).json({ message: "foundVid"+fileName,file });
+          });
+        
+
+  };
+  
+
