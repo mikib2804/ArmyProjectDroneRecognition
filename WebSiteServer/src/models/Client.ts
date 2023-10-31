@@ -5,6 +5,7 @@ const clientSchema = new Schema(
   {
     userName: { type: String, required: true },
     password: { type: String, required: true },
+    fileHistory: [{ type: mongoose.Schema.Types.ObjectId, ref: 'FileM' }],
   },
   { versionKey: false }
 );

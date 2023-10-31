@@ -1,8 +1,8 @@
 .contant{
-    width: 80vw;
+    width: 60vw;
     height: 90vh;
     display: flex;
-    right: 10%;
+    right: 25%;
     /* border: 10px solid black; */
     justify-content: center;
     margin: auto;
@@ -26,6 +26,7 @@
   position: relative;
   height: 100%;
   width: 100%;
+  flex-direction: row;
   
 }
 .VideoPlays{
@@ -33,6 +34,12 @@
   height: 50px;
   background-color: #888;
   border-radius: 5px;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+}
+.contantVid{
+  margin: auto;
 }
 .searchPlace{
     display: flex;
@@ -122,10 +129,23 @@
     overflow     : hidden;
     text-overflow: ellipsis
 }
-.search-button:hover, .clear-button:hover {background-color: #1870a2}
+.search-button:hover, .clear-button:hover,.VideoPlays:hover {background-color: #1870a2}
 
-.search-button:active, .clear-button:active {
+.search-button:active, .clear-button:active,.VideoPlays:active {
   background-color: #0a2257;
   box-shadow: 0 5px #666;
   transform: translateY(4px);
+}
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-top: 4px solid #3498db;
+  border-radius: 50%;
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }

@@ -1,0 +1,17 @@
+import mongoose, { Schema, InferSchemaType } from "mongoose";
+
+// Schema
+const fileSchema = new Schema(
+  {
+    userId:{type:mongoose.Schema.Types.ObjectId},
+    fileName: { type: String, required: true },
+    fileType: { type: String, required: true },
+    fileSize:{ type: Number, required: true },
+    date: { type: String, required: true },
+  },
+  { versionKey: false }
+);
+
+export type FileM = InferSchemaType<typeof fileSchema>;
+
+export const FileModel = mongoose.model("FileM", fileSchema);

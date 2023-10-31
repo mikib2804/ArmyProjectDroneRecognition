@@ -1,16 +1,41 @@
-import React, { ChangeEvent, useRef, useState } from "react";
+import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import {GoSearch} from 'react-icons/go';
 import {BsCloudUpload}  from 'react-icons/bs';
 import axios from "axios";
+import { Progress } from "semantic-ui-react";
+import "react-sweet-progress/lib/style.css";
+
+
 function mainInfoScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const API_URL = 'http://localhost:8000/zzz/clients';
   const [fileURL, setFileURL] = useState<string | null>(null);
-  const [fileName,setFileName]=useState('');
+  const [loading, setLoading] = useState(true);
+  const [clicked,setclicked]=useState(false);
+  const currentTimestamp = Date.now();
+  const [timestamp, setTimestamp] = useState('');
+  const [backehandData,setbackehandData]=useState([]);
+
+  useEffect(()=>{
+    async function start() {
+      const data = await fetch(`${API_URL}/allFiles`, { method: 'GET' }).then(response => response.json())
+      .then(data => {setbackehandData(data)}).catch((err) => console.log(err))
+  }
+  start();
+  },[])
+
+
   const handleFileChange =async  (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files && event.target.files[0];
     if (file) {
+      let userName ='';
       const formData = new FormData();
+      const storedData = localStorage.getItem('name');
+      if(storedData){
+        const userData = JSON.parse(storedData);
+        userName = userData.userName;
+      }
+      formData.append('message', userName);
       formData.append('file', file);
       try {
         const response = await axios.post(`${API_URL}/upload`, formData, {
@@ -24,36 +49,45 @@ function mainInfoScreen() {
       }
     }
   };
+  const convertTime=(timestamp:number)=>{
+    const date = new Date(timestamp);
+    setTimestamp(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`);
+  }
   const handleGetEditedFIle = async (e: React.FormEvent) => {
     const fileName = '1698615665765_180386 (1080p).mp4';
     console.log('hello');
-    
+
     try {
+      setclicked(true);
       const response = await axios.get(`${API_URL}/getEdited?fileName=${fileName}`,{
         responseType: 'arraybuffer',
         // Set responseType to 'arraybuffer' to receive binary data
       });
+      setTimeout(() => {
+        console.log('loading');
+        setLoading(false);
+      }, 2000);
       console.log('Response data:', response.data);
       console.log('Content-Type:', response.headers['content-type']);
       const blob = new Blob([response.data]);
       const objectURL = URL.createObjectURL(blob);
       console.log(objectURL);
-      
       setFileURL(objectURL);
+      convertTime(currentTimestamp)
     } catch (error) {
-      console.error('Error:', error);
+      console.error('Error fetching data:', error);
+      setLoading(false);
     }
   };
   const handleButtonClick = () => {
+    
     if (fileInputRef.current) {
       fileInputRef.current.click(); // Trigger the file input click event
     }
   };
+
   return (
     <>
-    {/* <div className="sahiImg" >
-        <img src="src\components\images\logo.png" alt="Girl in a jacket"/>
-    </div> */}
         <div className="contant">
             <div className="searchPlace">
                 <div className="containersearch">
@@ -63,27 +97,38 @@ function mainInfoScreen() {
                     <input
                             name="file"
                             type="file"
-                            onChange={handleGetEditedFIle}
+                            onChange={handleFileChange}
                             ref={fileInputRef}
                             style={{ display: 'none' }} // Hide the default file input
                         />
                     </button>
                 </div>
             </div>
+            
             <div className="contantPlace">
-              <div className="VideoPlays"></div>
-                {fileURL && (
-                  <div className="videoDiv">
-                    <video  width="100%" height="100%" controls>
-                      <source src={fileURL} type="video/mp4" />
-                      Your browser does not support the video tag.
-                    </video>
-                  </div>
-                )}
+              <div className="VideoPlays">
+                  {loading && clicked ? (
+                    console.log("status:"+loading),
+                    <div className="spinner"></div>
+                  ) : (    
+                    <div className="contantVid">
+                      <div className="VideoTime">{timestamp}</div>
+                      {/* {fileURL && (
+                      <div className="videoDiv">
+                        <video  width="100%" height="100%" controls>
+                          <source src={fileURL} type="video/mp4" />
+                          Your browser does not support the video tag.
+                        </video>
+                      </div>
+                    )} */}
+                    </div>
+                  )}
+                </div>
+                
             </div>
         </div>
         <div className="footer-content">
-          <p className="textContant">Created by Michael Banker &copy; 2023. All rights reserved.</p>
+          <p className="textContant">Created By Michael Banker Project 2023.</p>
       </div>
     </>
     
@@ -91,31 +136,3 @@ function mainInfoScreen() {
 }
 
 export default mainInfoScreen
-
-
-
-
-
-
-
-
-
-
-
-{/* <div className="PageConatinser">
-        <div className="all">
-            <input className="inputline"
-                type="text"
-                placeholder="Search..."
-                // value={searchTerm}
-                // onChange={(e) => {
-                //   setSearchTerm(e.target.value);
-                //   handleSearch(e.target.value);
-                // }}
-            />
-        </div>
-        <div className="buttonPlace">
-            <button className="addNew">Button 1</button>
-            <button className="chengeExist">Button 2</button>
-        </div>
-    </div> */}

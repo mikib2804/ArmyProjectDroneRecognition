@@ -13,7 +13,7 @@ const storage =multer.diskStorage({
 });
 const upload=multer({storage})
 fileR.use(express.json({limit: '1gb'}));
-  
+fileR.get("/allFiles",)
 fileR.get("/getEdited", GetEditedFile);
 fileR.post('/upload', upload.single('file'), fileToUpload);
 export default fileR;
