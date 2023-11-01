@@ -23,20 +23,32 @@
   height:40px; 
 }
 .videoDiv{
+  
   position: relative;
   height: 100%;
   width: 100%;
   flex-direction: row;
-  
+  margin: auto;
+}
+.gettInfo{
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: 10%;
+  padding: 5px;
+  text-align: center; /* Center text horizontally */
+  line-height:45px;
 }
 .VideoPlays{
   width: 95%;
-  height: 50px;
+  height: 100%;
   background-color: #888;
   border-radius: 5px;
   display: flex;
   justify-content: center;
   cursor: pointer;
+  margin: auto;
+  text-align: center;
 }
 .contantVid{
   margin: auto;
@@ -60,6 +72,7 @@
     justify-content: center;
     display: flex;
     padding: 8px;
+    flex-direction: column;
 }
 .footer-content{
   width: 100%;

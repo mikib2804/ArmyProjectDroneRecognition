@@ -28,12 +28,20 @@ function mainInfoScreen() {
         method: 'GET'
       }).then(response => response.json()).then(data => {setbackehandData(data);
       }).catch((err) => console.log(err))
+      
   }
   start();
   },[])
   console.log(backehandData);
   const makeDivFromData=()=>{
-    
+    return(<>{backehandData.map((gett:any,index)=>
+      <div className="gettInfo"key={index}>
+        <div className="VideoPlays">
+        {gett.date}
+        </div>
+      </div>
+      )}</>)
+
   }
   const handleFileChange =async  (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files && event.target.files[0];
@@ -116,7 +124,8 @@ function mainInfoScreen() {
             </div>
             
             <div className="contantPlace">
-              <div className="VideoPlays">
+              {makeDivFromData()}
+              {/* <div className="VideoPlays"> */}
                   {loading && clicked&&backehandData ? (
                     
                     console.log("status:"+loading),
@@ -137,7 +146,7 @@ function mainInfoScreen() {
                 </div>
                 
             </div>
-        </div>
+        {/* </div> */}
         <div className="footer-content">
           <p className="textContant">Created By Michael Banker Project 2023.</p>
       </div>
