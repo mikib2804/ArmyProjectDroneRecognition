@@ -1,8 +1,14 @@
 import express, { Request, Response, NextFunction } from 'express';const multer = require("multer");
 import { ClientModel } from "../models/Client";
-const FileM=require('../models/FileM');
+import {FileModel} from "../models/FileM";
 const fs = require('fs');
-const path = './uploads'
+const path = './uploads';
+const currentTimestamp = Date.now();
+
+const convertTime=()=>{
+  const date = new Date(currentTimestamp);
+  return`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
+}
 
 export const fileToUpload = async (req: Request, res: Response) => {
   const userGot = await ClientModel.find({ userName: req.body.message });
@@ -12,31 +18,36 @@ export const fileToUpload = async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Missing required parameters" });
   }
   else{
-    const userId = userGot[0]._id;
-    const fileName = req.body.filename;
-    const fileType = req.body.mimetype;
-    const fileSize = req.body.size;
-    const path=req.body.path
-    const date = Date.now;
-    try {
-      console.log(req.file);
-      console.log(req.body.message);
-      if (!req.body) {
-        return res.status(200).json({ message: "NotVideo" });
+    if(req.file){
+      const userId = userGot[0]._id;
+      const fileName = req.file.fieldname;
+      const fileType = req.file.mimetype;
+      const fileSize = req.file.size;
+      const pathF = req.file.path;
+      const date = convertTime();
+      // console.log(`UserID: ${userId}, FileName: ${fileName}, FileType: ${fileType}, FileSize: ${fileSize}, Path: ${pathF}, Date: ${date}`);
+      try {
+        console.log(req.file);
+        console.log(req.body.message);
+        if (!req.body) {
+          return res.status(200).json({ message: "NotVideo" });
+        }
+        const newFile = new FileModel({
+          userId,
+          fileName,
+          fileType,
+          pathF,
+          fileSize,
+          date,
+        });
+        // console.log(newFile);
+        await newFile.save();
+        res.status(200).json({ message: "IsVideo" });
+      } catch (err) {
+        console.error(err);
       }
-      const newClient = new FileM({
-        userId,
-        fileName,
-        fileType,
-        fileSize,
-        date,
-      });
-  
-      // await newClient.save();
-      res.status(200).json({ message: "IsVideo" });
-    } catch (err) {
-      console.error(err);
     }
+    
   }
    
   };
@@ -57,4 +68,11 @@ export const fileToUpload = async (req: Request, res: Response) => {
   };
   
   
-
+  export const GetSavedUderFiles = async (req: Request, res: Response) => {
+    console.log(req.query.message);
+    const userGot = await ClientModel.find({ userName: req.query.message});
+    console.log(`the id of the logged user is ${userGot[0]._id}`);
+    const dataFound = await FileModel.find({ userId: userGot[0]._id});
+    console.log(`user File Data ${dataFound}`);
+    return res.status(200).send(dataFound);
+  }

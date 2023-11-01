@@ -1,5 +1,5 @@
 import express from "express";
-import { GetEditedFile, fileToUpload} from "../controllers/file.controller";
+import { GetEditedFile, GetSavedUderFiles, fileToUpload} from "../controllers/file.controller";
 import multer from "multer";
 
 const fileR = express.Router();
@@ -13,7 +13,7 @@ const storage =multer.diskStorage({
 });
 const upload=multer({storage})
 fileR.use(express.json({limit: '1gb'}));
-fileR.get("/allFiles",)
+fileR.get("/allFiles",GetSavedUderFiles)
 fileR.get("/getEdited", GetEditedFile);
 fileR.post('/upload', upload.single('file'), fileToUpload);
 export default fileR;

@@ -18,13 +18,23 @@ function mainInfoScreen() {
 
   useEffect(()=>{
     async function start() {
-      const data = await fetch(`${API_URL}/allFiles`, { method: 'GET' }).then(response => response.json())
-      .then(data => {setbackehandData(data)}).catch((err) => console.log(err))
+      let userName ='';
+      const storedData = localStorage.getItem('name');
+      if(storedData){
+        const userData = JSON.parse(storedData);
+        userName = userData.userName;
+      }
+      const data = await fetch(`${API_URL}/allFiles?message=${encodeURIComponent(userName)}`, {
+        method: 'GET'
+      }).then(response => response.json()).then(data => {setbackehandData(data);
+      }).catch((err) => console.log(err))
   }
   start();
   },[])
-
-
+  console.log(backehandData);
+  const makeDivFromData=()=>{
+    
+  }
   const handleFileChange =async  (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files && event.target.files[0];
     if (file) {
@@ -107,7 +117,8 @@ function mainInfoScreen() {
             
             <div className="contantPlace">
               <div className="VideoPlays">
-                  {loading && clicked ? (
+                  {loading && clicked&&backehandData ? (
+                    
                     console.log("status:"+loading),
                     <div className="spinner"></div>
                   ) : (    

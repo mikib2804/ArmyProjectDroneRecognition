@@ -32,7 +32,6 @@ export const getClients = async (req: Request, res: Response) => {
 
 export const createClient = async (req: Request, res: Response) => {
   console.log(req.body.userName);
-  
   const { userName, password } = req.body;
   if (!userName || !password) {
     return res.status(400).json({ message: "Missing required parameters" });

@@ -6,6 +6,7 @@ const fileSchema = new Schema(
     userId:{type:mongoose.Schema.Types.ObjectId},
     fileName: { type: String, required: true },
     fileType: { type: String, required: true },
+    pathF: { type: String, required: true },
     fileSize:{ type: Number, required: true },
     date: { type: String, required: true },
   },
