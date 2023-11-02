@@ -3,6 +3,7 @@ import "../Register.css"
 import {AiOutlineUserAdd} from 'react-icons/ai'
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import Ownership  from "./Ownership";
 function Register() {
     const [userName, setUserName] = useState('');
     const [password, setPassword] = useState('');
@@ -69,6 +70,7 @@ function Register() {
             </form>
         </div>
     </div>
+    <Ownership/>
     </>
   )
 }

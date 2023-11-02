@@ -4,6 +4,7 @@ import {AiOutlineUserAdd} from 'react-icons/ai'
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Dispatch, SetStateAction } from "react";
+import Ownership from './Ownership'
 // import '../LoaderScreen.css'
 // interface IProps {
 //     user:any;
@@ -71,6 +72,7 @@ function Login() {
             </form>
         </div>
     </div>
+    <Ownership/>
     </>
   )
 }

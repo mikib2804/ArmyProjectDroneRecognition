@@ -35,7 +35,7 @@ const NavigationBar: React.FC = () => {
       </div>
     )}
       <button  onClick={toggleNav}id={toggleMenu?'activeBtn':''} className="myButton"><GiHamburgerMenu/></button>
-      <MainInfoScreen/>
+      {/* <MainInfoScreen/> */}
   </>
   );
 };

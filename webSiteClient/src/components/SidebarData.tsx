@@ -6,26 +6,26 @@ import {BsTelephoneOutboundFill}from 'react-icons/bs';
 import { Form } from 'react-router-dom';
 export const SidebarData=[
     {
-        title:"כתובות",
+        title:"home",
         icon:<AiFillHome/>,
-        link:"/home",
+        link:"/main",
     },
+    // {
+    //     title:"נהגים",
+    //     icon:<BiSolidCar/>,
+    //     link:"/home",
+    // },
     {
-        title:"נהגים",
-        icon:<BiSolidCar/>,
-        link:"/home",
-    },
-    {
-        title:"התחברות",
+        title:"loggin",
         icon:<AiOutlineUsergroupAdd/>,
         link:"/login",
     },
     {
-        title:"מידע",
+        title:"info",
         icon:<LiaInfoCircleSolid/>,
         link:"/home",
     },{
-        title:"צור קשר",
+        title:"connect",
         icon:<BsTelephoneOutboundFill/>,
         link:"/home",
     }

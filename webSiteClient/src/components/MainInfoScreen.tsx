@@ -2,10 +2,11 @@ import React, { ChangeEvent, useEffect, useRef, useState } from "react";
 import {GoSearch} from 'react-icons/go';
 import {BsCloudUpload}  from 'react-icons/bs';
 import axios from "axios";
+import NavigationBar from './NavigationBar'
 import { Progress } from "semantic-ui-react";
 import "react-sweet-progress/lib/style.css";
-
-
+import { Navigate, useNavigate } from 'react-router-dom';
+import Ownership from './Ownership'
 function mainInfoScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const API_URL = 'http://localhost:8000/zzz/clients';
@@ -33,10 +34,14 @@ function mainInfoScreen() {
   start();
   },[])
   console.log(backehandData);
+  const navigate=useNavigate();
+  const refreshPage = (nav: string)=>{
+    navigate(nav);
+    }
   const makeDivFromData=()=>{
     return(<>{backehandData.map((gett:any,index)=>
       <div className="gettInfo"key={index}>
-        <div className="VideoPlays">
+        <div className="VideoPlays" onClick={()=>{refreshPage('/VideoPlay')}}>
         {gett.date}
         </div>
       </div>
@@ -106,6 +111,7 @@ function mainInfoScreen() {
 
   return (
     <>
+    <NavigationBar />
         <div className="contant">
             <div className="searchPlace">
                 <div className="containersearch">
@@ -147,9 +153,7 @@ function mainInfoScreen() {
                 
             </div>
         {/* </div> */}
-        <div className="footer-content">
-          <p className="textContant">Created By Michael Banker Project 2023.</p>
-      </div>
+        <Ownership/>
     </>
     
   )

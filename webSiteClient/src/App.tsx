@@ -3,7 +3,9 @@ import NavigationBar from './components/NavigationBar';
 import {  BrowserRouter as Router, Link, Route, Routes,Outlet,useNavigate } from "react-router-dom";
 import Login from './components/Login';
 import Register from './components/Registr';
+import MainInfoScreen from './components/MainInfoScreen'
 import './App.css'
+import VideoLoadScreen from './components/VideoLoadScreen';
 import axios from "axios";
 import PrivetRout from './components/PrivetRout';
 function App() {
@@ -13,9 +15,10 @@ function App() {
     <div className="App">
       <Router>
       <Routes>
-        <Route path="/main" element={<PrivetRout><NavigationBar /></PrivetRout>} />
+        <Route path="/main" element={<PrivetRout><MainInfoScreen /></PrivetRout>} />
         <Route path="/reg" element={ <Register />}/>
         <Route path="/login" element={ <Login/>}/>
+        <Route path="/VideoPlay" element={ <VideoLoadScreen/>}/>
       </Routes>
       </Router>
     </div>
