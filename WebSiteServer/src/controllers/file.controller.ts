@@ -52,20 +52,44 @@ export const fileToUpload = async (req: Request, res: Response) => {
    
   };
 
+  // export const GetEditedFile = async (req: Request, res: Response) => {
+  //   console.log(req.query)
+  //   const fileName = req.query.fileName;
+  //   console.log('Reading file:', `uploads/${fileName}`);
+  //   fs.readFile(`uploads/${fileName}`, (err: any, file: any) => {
+  //     if (err) {
+  //       console.error('Error reading the file:', err);
+  //       return res.status(500).send('Error reading the file');
+  //     }
+  //     console.log('File read successfully');
+  //     res.setHeader('Content-Type', 'video/mp4');
+  //     return res.status(200).send(file);
+  //   });
+  // };
   export const GetEditedFile = async (req: Request, res: Response) => {
-    console.log(req.query)
-    const fileName = req.query.fileName;
-    console.log('Reading file:', `uploads/${fileName}`);
-    fs.readFile(`uploads/${fileName}`, (err: any, file: any) => {
-      if (err) {
-        console.error('Error reading the file:', err);
-        return res.status(500).send('Error reading the file');
+    // console.log(typeof req.query.message)
+    if(req.query.message){
+      const fileName:string = req.query.message as string;
+      if(fileName){
+        let stringWithoutQuotes: string = fileName.replace(/^"(.*)"$/, '$1');
+        console.log( stringWithoutQuotes);
+        fs.readFile(`${stringWithoutQuotes}`, (err: any, file: any) => {
+          if (err) {
+            console.error('Error reading the file:', err);
+            return res.status(500).send('Error reading the file');
+          }
+          console.log('File read successfully');
+          res.setHeader('Content-Type', 'video/mp4');
+          return res.status(200).send(file);
+        });
       }
-      console.log('File read successfully');
-      res.setHeader('Content-Type', 'video/mp4');
-      return res.status(200).send(file);
-    });
+    }
+    
+    
+    
   };
+  
+  
   
   
   export const GetSavedUderFiles = async (req: Request, res: Response) => {

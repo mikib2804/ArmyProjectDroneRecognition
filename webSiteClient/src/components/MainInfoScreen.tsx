@@ -13,6 +13,7 @@ function mainInfoScreen() {
   const [fileURL, setFileURL] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [clicked,setclicked]=useState(false);
+  // const [vidId,setVidId]=useState('');
   const currentTimestamp = Date.now();
   const [timestamp, setTimestamp] = useState('');
   const [backehandData,setbackehandData]=useState([]);
@@ -38,10 +39,14 @@ function mainInfoScreen() {
   const refreshPage = (nav: string)=>{
     navigate(nav);
     }
+    const handleTheVidiD=(pathF:string)=>{
+      localStorage.removeItem("fileName");
+      localStorage.setItem("id", JSON.stringify(pathF));
+    }
   const makeDivFromData=()=>{
     return(<>{backehandData.map((gett:any,index)=>
       <div className="gettInfo"key={index}>
-        <div className="VideoPlays" onClick={()=>{refreshPage('/VideoPlay')}}>
+        <div className="VideoPlays" onClick={()=>{refreshPage('/VideoPlay'),handleTheVidiD(gett.pathF)}}>
         {gett.date}
         </div>
       </div>
@@ -67,6 +72,7 @@ function mainInfoScreen() {
           },
         });
         console.log('File uploaded successfully:', response);
+        window.location.reload();
       } catch (error) {
         console.error('Error uploading file:', error);
       }
@@ -131,7 +137,6 @@ function mainInfoScreen() {
             
             <div className="contantPlace">
               {makeDivFromData()}
-              {/* <div className="VideoPlays"> */}
                   {loading && clicked&&backehandData ? (
                     
                     console.log("status:"+loading),
@@ -139,14 +144,6 @@ function mainInfoScreen() {
                   ) : (    
                     <div className="contantVid">
                       <div className="VideoTime">{timestamp}</div>
-                      {/* {fileURL && (
-                      <div className="videoDiv">
-                        <video  width="100%" height="100%" controls>
-                          <source src={fileURL} type="video/mp4" />
-                          Your browser does not support the video tag.
-                        </video>
-                      </div>
-                    )} */}
                     </div>
                   )}
                 </div>

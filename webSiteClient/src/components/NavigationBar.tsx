@@ -18,8 +18,6 @@ const NavigationBar: React.FC = () => {
     }
   return (
     <>
-    
-    
     {(toggleMenu ) && (
       <div className='AllBarData'>
       <div className='LeftBar'>

@@ -28,7 +28,7 @@ function Login() {
             .then(response => {
                 console.log("Response:", response.data);
                 if(response.data==='foundUser'){
-                    localStorage. clear()
+                    localStorage.removeItem("name");
                     localStorage.setItem("name", JSON.stringify(myNewUser));
                     refreshPage('/main')
                     return true;
