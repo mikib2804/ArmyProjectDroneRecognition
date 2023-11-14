@@ -1,4 +1,5 @@
-import express, { Request, Response, NextFunction } from 'express';const multer = require("multer");
+import express, { Request, Response, NextFunction } from 'express';
+const multer = require("multer");
 import { ClientModel } from "../models/Client";
 import {FileModel} from "../models/FileM";
 const fs = require('fs');
@@ -27,8 +28,8 @@ export const fileToUpload = async (req: Request, res: Response) => {
       const date = convertTime();
       // console.log(`UserID: ${userId}, FileName: ${fileName}, FileType: ${fileType}, FileSize: ${fileSize}, Path: ${pathF}, Date: ${date}`);
       try {
-        console.log(req.file);
-        console.log(req.body.message);
+        // console.log(req.file);
+        // console.log(req.body.message);
         if (!req.body) {
           return res.status(200).json({ message: "NotVideo" });
         }
@@ -39,18 +40,33 @@ export const fileToUpload = async (req: Request, res: Response) => {
           pathF,
           fileSize,
           date,
-        });
-        // console.log(newFile);
-        await newFile.save();
-        res.status(200).json({ message: "IsVideo" });
+        });  try {
+          await newFile.save().then(order => {
+              console.log('hello');
+              return ClientModel.findById(userId);
+          })
+          .then(newFile => {
+              if (!newFile) {
+                  throw new Error('Customer not found');
+              }
+              else{
+                newFile.fileHistory.push(userId);
+                  return newFile.save(); 
+              }
+          });
+          res.status(200).json({ message: "IsVideo" });
+        } catch (err) {
+          console.error(err);
+        }
       } catch (err) {
         console.error(err);
       }
     }
     
   }
-   
   };
+
+
 
   // export const GetEditedFile = async (req: Request, res: Response) => {
   //   console.log(req.query)
@@ -97,6 +113,6 @@ export const fileToUpload = async (req: Request, res: Response) => {
     const userGot = await ClientModel.find({ userName: req.query.message});
     console.log(`the id of the logged user is ${userGot[0]._id}`);
     const dataFound = await FileModel.find({ userId: userGot[0]._id});
-    console.log(`user File Data ${dataFound}`);
+    // console.log(`user File Data ${dataFound}`);
     return res.status(200).send(dataFound);
   }

@@ -3,12 +3,19 @@ import '../VideoLoadScreen.css'
 import Ownership from './Ownership'
 import NavigationBar from './NavigationBar'
 import axios from 'axios';
+import {GiReturnArrow} from 'react-icons/gi'
+import { Navigate, useNavigate } from 'react-router-dom';
+import {AiFillHome} from 'react-icons/ai'
 function VideoLoadScreen() {
   const [clicked,setclicked]=useState(false);
   const API_URL = 'http://localhost:8000/zzz/clients';
   const [loading, setLoading] = useState(true);
   const [backehandData,setbackehandData]=useState([]);
   const [fileURL, setFileURL] = useState<string | null>(null);
+  const navigate=useNavigate();
+  const refreshPage = (nav: string)=>{
+    navigate(nav);
+    }
   useEffect(() => {
     async function start() {
       const fileId = localStorage.getItem('id');
@@ -73,18 +80,24 @@ console.log(backehandData);
     <>
         <NavigationBar/>
             <div className="container">
-            <div className="video-container">
-            {fileURL && (
-                <video  width="95%" height="95%"  controls>
-                         <source src={fileURL} type="video/mp4" />
-                    </video>
-                    )}
-            </div>
-            <div className="thin-div">
-            Thinner Div Content
-            </div>
-            <Ownership/>
+              <div className='contantContainer'>
+              <div className="video-container">
+                {fileURL && (
+                    <video  width="95%" height="95%"  controls>
+                            <source src={fileURL} type="video/mp4" />
+                        </video>
+                        )}
+                </div>
+                <div className="thin-div">
+                Thinner Div Content
+                </div>
+                
+              </div>
+              <div className='returnBtn' onClick={()=>refreshPage('/main')}> <AiFillHome/></div>
+                <Ownership/>
+            
         </div>
+        
     </>
     
   
