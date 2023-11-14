@@ -40,18 +40,18 @@ export const fileToUpload = async (req: Request, res: Response) => {
           pathF,
           fileSize,
           date,
-        });  try {
-          await newFile.save().then(order => {
-              console.log('hello');
+        });try {
+          await newFile.save().then(e => {
               return ClientModel.findById(userId);
           })
-          .then(newFile => {
-              if (!newFile) {
+          .then(Customer => {
+              if (!Customer) {
                   throw new Error('Customer not found');
               }
               else{
-                newFile.fileHistory.push(userId);
-                  return newFile.save(); 
+                // console.log(newFile);
+                Customer.fileHistory.push(newFile._id);
+                  return Customer.save(); 
               }
           });
           res.status(200).json({ message: "IsVideo" });
