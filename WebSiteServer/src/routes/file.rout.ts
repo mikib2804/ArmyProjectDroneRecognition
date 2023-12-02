@@ -5,7 +5,8 @@ import multer from "multer";
 const fileR = express.Router();
 const storage =multer.diskStorage({
     destination:function(req, res,cb){
-        return cb(null,"./uploads");
+        // C:\misha\reactNodeJsWorks\ArmyProjectDroneRecognition\WebSiteServer\uploads
+        return cb(null,"C:/misha/reactNodeJsWorks/ArmyProjectDroneRecognition/WebSiteServer/uploads");
     },
     filename:function(req,file,cb){
         return cb(null,`${Date.now()}_${file.originalname}`);

@@ -87,9 +87,12 @@ export const fileToUpload = async (req: Request, res: Response) => {
     if(req.query.message){
       const fileName:string = req.query.message as string;
       if(fileName){
+        console.log('found')
         let stringWithoutQuotes: string = fileName.replace(/^"(.*)"$/, '$1');
         console.log( stringWithoutQuotes);
-        fs.readFile(`${stringWithoutQuotes}`, (err: any, file: any) => {
+        let editedFilePath=addEditedToFileName(stringWithoutQuotes)
+        getFileIfExists(`${editedFilePath}`);
+        fs.readFile(`${editedFilePath}`, (err: any, file: any) => {
           if (err) {
             console.error('Error reading the file:', err);
             return res.status(500).send('Error reading the file');
@@ -104,8 +107,28 @@ export const fileToUpload = async (req: Request, res: Response) => {
     
     
   };
+  const addEditedToFileName=(filePath:string)=> {
+    const path = require('path');
+    const parsedPath = path.parse(filePath);
+    
+    const editedFileName = `edited_${parsedPath.name}${parsedPath.ext}`;
+    const editedFilePath = path.join(parsedPath.dir, editedFileName);
+    
+    return editedFilePath;
+  }
   
-  
+  const getFileIfExists=(path:string, timeout=2000)=> {
+    console.log('function started');
+    const intervalObj = setInterval(function() {
+        const file = path;
+        const fileExists = fs.existsSync(file);
+        console.log('Checking for: ', file);
+        console.log('Exists: ', fileExists);
+        if (fileExists) {
+            clearInterval(intervalObj);
+        }
+    }, timeout);
+};
   
   
   export const GetSavedUderFiles = async (req: Request, res: Response) => {

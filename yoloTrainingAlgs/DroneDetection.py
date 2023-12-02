@@ -5,6 +5,7 @@ from PIL import Image
 import numpy as np
 size = (640, 480)  # Set the default size
 frames=[]
+
 def creatNewImgPhoto(video_name):
     file_name_without_extension = os.path.splitext(video_name)[0]
     folder_name = rf'edited_Folder_For_{file_name_without_extension}'
@@ -33,10 +34,8 @@ def DroneTracker(model,video_path,video_name):
                 # track objects
                 results = model.track(frame, persist=True)
                 # len(results[0].boxes.cls)
-                print("\033[92mDetected drones:\033[0m",{results[0].boxes.conf})
+                print("\033[92mDetected drones:\033[0m",{len(results[0].boxes.cls)})
                 # plot results
-                # cv2.rectangle
-                # cv2.putText
                 frame_ = results[0].plot()
                 # visualize
                 cv2.imshow('frame', frame_)
@@ -57,7 +56,7 @@ def DroneTracker(model,video_path,video_name):
 
 def newEditedVideo(video_name):
     fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-    video_path = rf'videos\edited_{video_name}'
+    video_path = rf'C:\misha\reactNodeJsWorks\ArmyProjectDroneRecognition\WebSiteServer\uploads\edited_{video_name}'
     video = cv2.VideoWriter(video_path, fourcc, 30, size)
     for frame in frames:
         # Convert PIL Image to numpy array
@@ -75,10 +74,10 @@ def main():
     # load a custom model
     model_path = os.path.join('runs', 'detect', 'train', 'weights', 'best.pt')
     model = YOLO(model_path)
-    video_path = r'videos\video (1080p).mp4'
+    # C:\misha\reactNodeJsWorks\ArmyProjectDroneRecognition\WebSiteServer\uploads
+    video_path = r'C:\misha\reactNodeJsWorks\ArmyProjectDroneRecognition\WebSiteServer\uploads\1700737292857_video (1080p).mp4'
     video_name = os.path.basename(video_path)
     DroneTracker(model,video_path,video_name)
-    print("\033[92mDetected drones:\033[0m",{size})
     newEditedVideo(video_name)
 
 if __name__ == "__main__":

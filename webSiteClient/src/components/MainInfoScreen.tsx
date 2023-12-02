@@ -121,7 +121,7 @@ function mainInfoScreen() {
         <div className="contant">
             <div className="searchPlace">
                 <div className="containersearch">
-                    <input type="text" className="search-input" placeholder="חיפוש..."/>
+                    <input type="text" className="search-input" placeholder="Search..."/>
                     <button className="search-button"><GoSearch/></button>
                     <button  className="clear-button" onClick={handleButtonClick}><BsCloudUpload/>
                     <input

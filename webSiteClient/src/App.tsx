@@ -7,6 +7,7 @@ import MainInfoScreen from './components/MainInfoScreen'
 import './App.css'
 import VideoLoadScreen from './components/VideoLoadScreen';
 import axios from "axios";
+import ControllerBuild from './components/ControllerBuild'
 import PrivetRout from './components/PrivetRout';
 function App() {
   const [user,setUser]=useState(null);
@@ -19,6 +20,7 @@ function App() {
         <Route path="/reg" element={ <Register />}/>
         <Route path="/login" element={ <Login/>}/>
         <Route path="/VideoPlay" element={ <VideoLoadScreen/>}/>
+        <Route path="/arduinoController" element={ <ControllerBuild/>}/>
       </Routes>
       </Router>
     </div>

@@ -3,10 +3,11 @@ import { AiFillHome, AiOutlineUsergroupAdd } from 'react-icons/ai';
 import{BiSolidCar}from 'react-icons/bi';
 import {LiaInfoCircleSolid} from 'react-icons/lia';
 import {BsTelephoneOutboundFill}from 'react-icons/bs';
+import { SiArduino } from "react-icons/si";
 import { Form } from 'react-router-dom';
 export const SidebarData=[
     {
-        title:"home",
+        title:"Home",
         icon:<AiFillHome/>,
         link:"/main",
     },
@@ -16,18 +17,22 @@ export const SidebarData=[
     //     link:"/home",
     // },
     {
-        title:"loggin",
+        title:"Loggin",
         icon:<AiOutlineUsergroupAdd/>,
-        link:"/login",
+        link:"/lLogin",
     },
     {
-        title:"info",
+        title:"Info",
         icon:<LiaInfoCircleSolid/>,
         link:"/home",
     },{
-        title:"connect",
+        title:"Connect",
         icon:<BsTelephoneOutboundFill/>,
         link:"/home",
+    },{
+        title:"Arduino Project",
+        icon:<SiArduino/>,
+        link:"/arduinoController",
     }
 ]
 

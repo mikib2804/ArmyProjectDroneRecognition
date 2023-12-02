@@ -1,0 +1,149 @@
+.controlPannel{
+    height: 50%;
+    width: 50%;
+    border: solid rgb(94, 103, 117) 20px;
+    margin-top: 5%;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color:darkgrey;
+}
+.joyDiv{
+    width: 70%;
+    height: 70%;
+    border: solid black 5px;
+    border-top-left-radius: 80px 80px;
+    border-bottom-right-radius:80px 80px ;
+    border-bottom-left-radius:8px ;
+    border-top-right-radius:8px;
+    background-color:darkgrey;
+    display: flex;
+    justify-content: space-between;
+    padding: 30px;
+}
+.onOffButton{
+    width: 10%;
+    height: 15%;
+    border: solid black 3px;
+    display: flex;
+    margin: 0;
+    cursor: pointer;
+    border-radius: 10px;
+    margin: auto;
+    background-color: rgb(218, 79, 79);
+}
+.controlButtons{
+    margin: auto;
+    width: 20%;
+    height: 30%;
+}
+.fireDetector{
+    width: 60%;
+    height: 50%;
+    cursor: pointer;
+    border: solid black 3px;
+    border-radius: 8px;
+}
+.cntainerButtons{
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    margin-left: 25%;
+}
+.distanceDetector{
+    margin-bottom: 5px;
+    width: 60%;
+    height: 50%;
+    cursor: pointer;
+    border: solid black 3px;
+    border-radius: 8px;
+}
+#activeBtnDis{
+    background-color:rgb(81, 121, 69);
+  }
+  #activeBtnFiredec{
+    background-color:rgb(81, 121, 69);
+  }
+.onOffButton:active{
+    box-shadow: 0 5px #666;
+  }
+  #activeBtn{
+    background-color:rgb(81, 121, 69);
+  }
+.ButtonContainer{
+    border: solid black 5px;
+    width: 30%;
+    height: 60%;
+    display: flex;
+    background-color: #6c6c6c;
+    flex-wrap: wrap;
+    position: relative;
+    border-radius: 15px;
+}
+.joystick {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background-color: #333;
+    position: relative;
+    margin-left: auto;
+    margin-top: auto;
+}
+
+.stick {
+    width: 70px;
+    height: 70px;
+    background-color: #666;
+    border-radius: 50%;
+    position: absolute;
+    
+}
+.ButtonContainer button {
+    position: absolute;
+    width: 30%;
+    height: 30%;
+    text-align: center;
+    line-height: 40px;
+    font-size: 20px;
+    border: none;
+    border-radius: 8px;
+    border: solid black 6px;
+    cursor:pointer;
+  }
+  .iconplace{
+    width: 20%;
+    height: 20%;
+    left: 35%;
+    top: 35%;
+  }
+  .iconplace:active{
+    box-shadow: 0 5px #4a4545;
+  }
+  .upArrow {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #activeAutoMode{
+    background-color:rgb(94, 142, 177);
+  }
+  
+  .leftArrow {
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+  }
+  
+  .rightArrow {
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+  }
+  
+  .downArrow {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
