@@ -19,7 +19,7 @@ export const SidebarData=[
     {
         title:"Loggin",
         icon:<AiOutlineUsergroupAdd/>,
-        link:"/lLogin",
+        link:"/login",
     },
     {
         title:"Info",

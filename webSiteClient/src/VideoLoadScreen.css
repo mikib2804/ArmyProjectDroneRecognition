@@ -20,18 +20,29 @@
   .video-container {
     height: 90%;
     width: 60%;
-    background-color: #f0f0f0;;
+    background-color: #dbd9d9;
     border-radius: 5px;
     display: flex;
     justify-content: center;
     align-items: center;
+    overflow: hidden;
+    position: relative;
   }
+  
+  .video-container video {
+    width: 99%;
+    height: 99%;
+    object-fit: cover; 
+  }
+  
+  
+  
   .thin-div {
     height: 90%;
     width: 40%;
     margin-left: 5px;
     border-radius: 5px;
-    background-color: #f0f0f0;
+    background-color: #dbd9d9;;
     border: 1px solid #ccc;
   }
   .returnBtn{

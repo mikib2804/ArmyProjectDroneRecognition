@@ -7,7 +7,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    background-color:darkgrey;
+    background-color:rgb(192, 191, 191);
 }
 .joyDiv{
     width: 70%;
@@ -27,11 +27,12 @@
     height: 15%;
     border: solid black 3px;
     display: flex;
-    margin: 0;
     cursor: pointer;
-    border-radius: 10px;
     margin: auto;
-    background-color: rgb(218, 79, 79);
+    border-radius: 10px;
+    background-color: rgb(218, 122, 122);
+    justify-content: center;
+    align-items: center;
 }
 .controlButtons{
     margin: auto;
@@ -61,16 +62,16 @@
     border-radius: 8px;
 }
 #activeBtnDis{
-    background-color:rgb(81, 121, 69);
+    background-color:rgb(130, 167, 120);
   }
   #activeBtnFiredec{
-    background-color:rgb(81, 121, 69);
+    background-color:rgb(130, 167, 120);
   }
 .onOffButton:active{
     box-shadow: 0 5px #666;
   }
-  #activeBtn{
-    background-color:rgb(81, 121, 69);
+  #activeOnOff{
+    background-color:rgb(129, 194, 109);
   }
 .ButtonContainer{
     border: solid black 5px;
@@ -83,8 +84,8 @@
     border-radius: 15px;
 }
 .joystick {
-    width: 150px;
-    height: 150px;
+    width: 200px;
+    height: 200px;
     border-radius: 50%;
     background-color: #333;
     position: relative;
@@ -93,8 +94,8 @@
 }
 
 .stick {
-    width: 70px;
-    height: 70px;
+    width: 80px;
+    height: 80px;
     background-color: #666;
     border-radius: 50%;
     position: absolute;

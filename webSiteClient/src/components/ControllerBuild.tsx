@@ -9,6 +9,7 @@ import '../joystickDes.css';
 import { TbSettingsAutomation } from "react-icons/tb";
 import { FaFireExtinguisher } from "react-icons/fa";
 import Swal from 'sweetalert2'
+import { IoMdRadioButtonOn } from "react-icons/io";
 
 const ControllerBuild: React.FC = () => {
   const [stickPosition, setStickPosition] = useState({ x: 0, y: 0 });
@@ -70,7 +71,7 @@ const ControllerBuild: React.FC = () => {
     }
   };
   const alertyFire=()=>{
-    if(autoMode){
+    if(!autoMode){
       {Swal.fire({ title: "Auto Mode Activated !!! ",
       icon: "warning"});}
     }
@@ -84,7 +85,7 @@ const ControllerBuild: React.FC = () => {
       <NavigationBar />
       <div className='constainerDiv'>
       <div className='controlPannel'>
-            <h1> position: {stickPosition.x| 0} position: {stickPosition.y| 0}</h1>
+            <h1> position X: {stickPosition.x| 0} position Y: {stickPosition.y| 0}</h1>
           </div>
         <div className='JoystickConatiner'>
           <div className='joyDiv'>
@@ -101,7 +102,7 @@ const ControllerBuild: React.FC = () => {
                 <button className='fireDetector'onClick={() => setToggleFiredec(!toggleFiredec)} id={toggleFiredec?'activeBtnFiredec':''}><FaFireExtinguisher/></button>
               </div>
             </div>
-            <div className='onOffButton' onClick={() => setToggleMenu(!toggleMenu)} id={toggleMenu?'activeBtn':''}></div>
+            <div className='onOffButton' onClick={() => setToggleMenu(!toggleMenu)} id={toggleMenu?'activeOnOff':''}><IoMdRadioButtonOn/></div>
           <div
             className='joystick'
             onMouseMove={handleMouseMove}

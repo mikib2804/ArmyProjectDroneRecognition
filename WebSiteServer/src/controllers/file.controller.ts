@@ -91,7 +91,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
         let stringWithoutQuotes: string = fileName.replace(/^"(.*)"$/, '$1');
         console.log( stringWithoutQuotes);
         let editedFilePath=addEditedToFileName(stringWithoutQuotes)
-        getFileIfExists(`${editedFilePath}`);
+        // getFileIfExists(`${editedFilePath}`);
         fs.readFile(`${editedFilePath}`, (err: any, file: any) => {
           if (err) {
             console.error('Error reading the file:', err);
@@ -103,10 +103,8 @@ export const fileToUpload = async (req: Request, res: Response) => {
         });
       }
     }
-    
-    
-    
   };
+
   const addEditedToFileName=(filePath:string)=> {
     const path = require('path');
     const parsedPath = path.parse(filePath);

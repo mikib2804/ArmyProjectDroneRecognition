@@ -71,7 +71,13 @@ function mainInfoScreen() {
             'Content-Type': 'multipart/form-data', // Axios will automatically generate the boundary string
           },
         });
-        console.log('File uploaded successfully:', response);
+        if(response){
+          console.log('File uploaded successfully:', response);
+          const encodedFileName = encodeURIComponent(file.name);
+          const res = await axios.get(`http://127.0.0.1:5000/api/data/?file=${encodedFileName}`);
+          console.log(res);
+          
+        }
         window.location.reload();
       } catch (error) {
         console.error('Error uploading file:', error);
