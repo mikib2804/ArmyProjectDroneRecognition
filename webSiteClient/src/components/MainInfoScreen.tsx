@@ -7,16 +7,22 @@ import { Progress } from "semantic-ui-react";
 import "react-sweet-progress/lib/style.css";
 import { Navigate, useNavigate } from 'react-router-dom';
 import Ownership from './Ownership'
+import { CiCircleCheck } from "react-icons/ci";
+import { MdEdit } from "react-icons/md";
+
 function mainInfoScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const API_URL = 'http://localhost:8000/zzz/clients';
   const [fileURL, setFileURL] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [clicked,setclicked]=useState(false);
+  const [fileToUpload,setfileToUpload]=useState('');
   // const [vidId,setVidId]=useState('');
   const currentTimestamp = Date.now();
   const [timestamp, setTimestamp] = useState('');
-  const [backehandData,setbackehandData]=useState([]);
+  const [backehandData,setbackehandData]=useState([{
+    _id: '12345'
+  }]);
 
   useEffect(()=>{
     async function start() {
@@ -34,7 +40,7 @@ function mainInfoScreen() {
   }
   start();
   },[])
-  console.log(backehandData);
+  // console.log('data',backehandData);
   const navigate=useNavigate();
   const refreshPage = (nav: string)=>{
     navigate(nav);
@@ -48,6 +54,18 @@ function mainInfoScreen() {
       <div className="gettInfo"key={index}>
         <div className="VideoPlays" onClick={()=>{refreshPage('/VideoPlay'),handleTheVidiD(gett.pathF)}}>
         {gett.date}
+        {!gett.ready? (         
+                <div className="loader"></div>
+              ) : (    
+                <>
+                <div className="statusContainner">
+                  <CiCircleCheck/>
+                  <MdEdit/>
+                </div>
+                </>
+                
+
+              )}
         </div>
       </div>
       )}</>)
@@ -72,13 +90,25 @@ function mainInfoScreen() {
           },
         });
         if(response){
-          console.log('File uploaded successfully:', response);
+          if(response.status===200){
+            const userId=response.data.fielMy._id;
+            setbackehandData(prevData => [
+              ...prevData,
+              { date:response.data.fielMy.date,ready: response.data.fielMy.ready,_id:response.data.fielMy._id} // Adding a new item with the nextId and provided name
+          ]);
+          }
           const encodedFileName = encodeURIComponent(file.name);
-          const res = await axios.get(`http://127.0.0.1:5000/api/data/?file=${encodedFileName}`);
-          console.log(res);
-          
+          const res = await axios.get(`http://127.0.0.1:5000/api/data/?file=${encodedFileName}&id=${response.data.fielMy._id}`);
+          // const userFound=backehandData.find(el => el._id ===response.data.fielMy._id);
+          setbackehandData(prevData => prevData.map(item => {
+            if (item._id === response.data.fielMy._id) {
+              return { ...item, ready: true };
+            }
+            return item;
+          }));
+          setLoading(false);
+          // window.location.reload();
         }
-        window.location.reload();
       } catch (error) {
         console.error('Error uploading file:', error);
       }
@@ -90,7 +120,7 @@ function mainInfoScreen() {
   }
   const handleGetEditedFIle = async (e: React.FormEvent) => {
     const fileName = '1698615665765_180386 (1080p).mp4';
-    console.log('hello');
+    // console.log('hello');
 
     try {
       setclicked(true);
@@ -143,16 +173,10 @@ function mainInfoScreen() {
             
             <div className="contantPlace">
               {makeDivFromData()}
-                  {loading && clicked&&backehandData ? (
-                    
-                    console.log("status:"+loading),
-                    <div className="spinner"></div>
-                  ) : (    
-                    <div className="contantVid">
-                      <div className="VideoTime">{timestamp}</div>
-                    </div>
-                  )}
+                <div className="contantVid">
+                  <div className="VideoTime">{timestamp}</div>
                 </div>
+            </div>
                 
             </div>
         {/* </div> */}

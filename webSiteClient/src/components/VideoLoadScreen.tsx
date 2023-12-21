@@ -6,6 +6,8 @@ import axios from 'axios';
 import {GiReturnArrow} from 'react-icons/gi'
 import { Navigate, useNavigate } from 'react-router-dom';
 import {AiFillHome} from 'react-icons/ai'
+
+
 function VideoLoadScreen() {
   const [clicked,setclicked]=useState(false);
   const API_URL = 'http://localhost:8000/zzz/clients';
@@ -82,11 +84,13 @@ console.log(backehandData);
             <div className="container">
               <div className='contantContainer'>
               <div className="video-container">
-                {fileURL && (
+                {fileURL ? (
                     <video  width="95%" height="95%"  controls>
                             <source src={fileURL} type="video/mp4" />
                         </video>
-                        )}
+                        ):
+                        <div className="loader"></div> 
+                        }
                 </div>
                 <div className="thin-div">
                 Thinner Div Content

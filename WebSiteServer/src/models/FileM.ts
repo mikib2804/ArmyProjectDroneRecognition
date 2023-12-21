@@ -9,6 +9,7 @@ const fileSchema = new Schema(
     pathF: { type: String, required: true },
     fileSize:{ type: Number, required: true },
     date: { type: String, required: true },
+    ready:{ type: Boolean, required: true },
   },
   { versionKey: false }
 );

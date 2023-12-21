@@ -25,6 +25,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
       const fileType = req.file.mimetype;
       const fileSize = req.file.size;
       const pathF = req.file.path;
+      const ready=false;
       const date = convertTime();
       // console.log(`UserID: ${userId}, FileName: ${fileName}, FileType: ${fileType}, FileSize: ${fileSize}, Path: ${pathF}, Date: ${date}`);
       try {
@@ -40,6 +41,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
           pathF,
           fileSize,
           date,
+          ready,
         });try {
           await newFile.save().then(e => {
               return ClientModel.findById(userId);
@@ -54,7 +56,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
                   return Customer.save(); 
               }
           });
-          res.status(200).json({ message: "IsVideo" });
+          res.status(200).json({ message: "IsVideo" ,fielMy:newFile});
         } catch (err) {
           console.error(err);
         }

@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Dispatch, SetStateAction } from "react";
 import Ownership from './Ownership'
-// import '../LoaderScreen.css'
 // interface IProps {
 //     user:any;
 //     setUser?: Dispatch<SetStateAction<any>>;
