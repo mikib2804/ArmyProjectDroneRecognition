@@ -3,12 +3,14 @@ import {GoSearch} from 'react-icons/go';
 import {BsCloudUpload}  from 'react-icons/bs';
 import axios from "axios";
 import NavigationBar from './NavigationBar'
-import { Progress } from "semantic-ui-react";
+import { FaTrashCan } from "react-icons/fa6";
 import "react-sweet-progress/lib/style.css";
 import { Navigate, useNavigate } from 'react-router-dom';
 import Ownership from './Ownership'
 import { CiCircleCheck } from "react-icons/ci";
 import { MdEdit } from "react-icons/md";
+import { FaCamera } from "react-icons/fa";
+import { IoIosCheckmarkCircle } from "react-icons/io";
 
 function mainInfoScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -16,9 +18,11 @@ function mainInfoScreen() {
   const [fileURL, setFileURL] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [clicked,setclicked]=useState(false);
+  const [search,setSearch]=useState('');
   const [fileToUpload,setfileToUpload]=useState('');
   // const [vidId,setVidId]=useState('');
   const currentTimestamp = Date.now();
+  
   const [timestamp, setTimestamp] = useState('');
   const [backehandData,setbackehandData]=useState([{
     _id: '12345'
@@ -50,30 +54,82 @@ function mainInfoScreen() {
       localStorage.setItem("id", JSON.stringify(pathF));
     }
   const makeDivFromData=()=>{
+    if(!search){
     return(<>{backehandData.map((gett:any,index)=>
       <div className="gettInfo"key={index}>
+        {<>{console.log('thelog',gett)}</>}
         <div className="VideoPlays" onClick={()=>{refreshPage('/VideoPlay'),handleTheVidiD(gett.pathF)}}>
-        {gett.date}
+          <div className="nameAndDateContainer">
+            <div className="vidName">
+              {gett.videoName && gett.videoName.length >= 20 ? (
+                <span>{gett.videoName.slice(0, 15)}...</span>
+              ) : (
+                <span>{gett.videoName}</span>
+              )}
+            </div>
+            <div className="dateVid">
+              {gett.date}
+            </div>
+
+          </div>
         {!gett.ready? (         
                 <div className="loader"></div>
               ) : (    
                 <>
+
                 <div className="statusContainner">
-                  <CiCircleCheck/>
+                  {/* className={'CiCircleCheckStl'} */}
+                  <CiCircleCheck />
                   <MdEdit/>
+                  <FaTrashCan />
                 </div>
                 </>
-                
-
               )}
         </div>
       </div>
-      )}</>)
+      )}</>)}
+      else{
+        return(<>{backehandData.filter((item:any) => (item.date+item.videoName).toLowerCase().includes(search.toLowerCase())).map((gett:any,index) => (          
+          <div className="gettInfo"key={index}>
+            {<>{console.log('thelog',gett)}</>}
+            <div className="VideoPlays" onClick={()=>{refreshPage('/VideoPlay'),handleTheVidiD(gett.pathF)}}>
+              <div className="nameAndDateContainer">
+                <div className="vidName">
+                  {gett.videoName && gett.videoName.length >= 20 ? (
+                    <span>{gett.videoName.slice(0, 15)}...</span>
+                  ) : (
+                    <span>{gett.videoName}</span>
+                  )}
+                </div>
+                <div className="dateVid">
+                  {gett.date}
+                </div>
+    
+              </div>
+            {!gett.ready? (         
+                    <div className="loader"></div>
+                  ) : (    
+                    <>
+    
+                    <div className="statusContainner">
+                      {/* className={'CiCircleCheckStl'} */}
+                      <CiCircleCheck />
+                      <MdEdit/>
+                      <FaTrashCan />
+                    </div>
+                    </>
+                  )}
+            </div>
+          </div>
+          ))}</>)
+      }
 
   }
+
   const handleFileChange =async  (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files && event.target.files[0];
     if (file) {
+      console.log(file.name);
       let userName ='';
       const formData = new FormData();
       const storedData = localStorage.getItem('name');
@@ -94,7 +150,7 @@ function mainInfoScreen() {
             const userId=response.data.fielMy._id;
             setbackehandData(prevData => [
               ...prevData,
-              { date:response.data.fielMy.date,ready: response.data.fielMy.ready,_id:response.data.fielMy._id} // Adding a new item with the nextId and provided name
+              { date:response.data.fielMy.date,ready: response.data.fielMy.ready,_id:response.data.fielMy._id,pathF:response.data.fielMy.pathF,videoName:response.data.fielMy.videoName} // Adding a new item with the nextId and provided name
           ]);
           }
           const encodedFileName = encodeURIComponent(file.name);
@@ -108,6 +164,7 @@ function mainInfoScreen() {
           }));
           setLoading(false);
           // window.location.reload();
+          console.log(res);
         }
       } catch (error) {
         console.error('Error uploading file:', error);
@@ -118,32 +175,6 @@ function mainInfoScreen() {
     const date = new Date(timestamp);
     setTimestamp(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`);
   }
-  const handleGetEditedFIle = async (e: React.FormEvent) => {
-    const fileName = '1698615665765_180386 (1080p).mp4';
-    // console.log('hello');
-
-    try {
-      setclicked(true);
-      const response = await axios.get(`${API_URL}/getEdited?fileName=${fileName}`,{
-        responseType: 'arraybuffer',
-        // Set responseType to 'arraybuffer' to receive binary data
-      });
-      setTimeout(() => {
-        console.log('loading');
-        setLoading(false);
-      }, 2000);
-      console.log('Response data:', response.data);
-      console.log('Content-Type:', response.headers['content-type']);
-      const blob = new Blob([response.data]);
-      const objectURL = URL.createObjectURL(blob);
-      console.log(objectURL);
-      setFileURL(objectURL);
-      convertTime(currentTimestamp)
-    } catch (error) {
-      console.error('Error fetching data:', error);
-      setLoading(false);
-    }
-  };
   const handleButtonClick = () => {
     
     if (fileInputRef.current) {
@@ -157,8 +188,11 @@ function mainInfoScreen() {
         <div className="contant">
             <div className="searchPlace">
                 <div className="containersearch">
-                    <input type="text" className="search-input" placeholder="Search..."/>
-                    <button className="search-button"><GoSearch/></button>
+                    <input type="text" className="search-input" placeholder="Search..."    id='search'
+                      role='searchbox'
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}/>
+                    <button className="search-button"><FaCamera/></button>
                     <button  className="clear-button" onClick={handleButtonClick}><BsCloudUpload/>
                     <input
                             name="file"

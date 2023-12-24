@@ -29,7 +29,6 @@ def DroneTracker(model, video_path, video_name):
     if (cap.isOpened() == False):
         print("Error opening video stream or file")
     else:
-       
         while cap.isOpened():
             ret, frame = cap.read()
             if ret:
@@ -57,6 +56,7 @@ def newEditedVideo(video_name,size):
         # Write the frame to the video
         video.write(frame_bgr)
     # Release the video object
+    frames.clear()
     video.release()
 
 
@@ -70,22 +70,14 @@ def saveVideoFrames(video_name):
 
 def VideoCreate(model, video_path, save_path, video_name):
     with tf.device('/GPU:0'):
-        # Perform prediction without saving initially
         results = model.predict(source=video_path, show=True)
-
-        # Assuming 'results' contain the processed video frames encapsulated in the object
-        frames = results.some_attribute_containing_frames  # Access frames attribute (hypothetical)
-
-        # Write frames to a video file
+        frames = results.some_attribute_containing_frames 
         save_name = f"{save_path}/{video_name}"
         fourcc = cv2.VideoWriter_fourcc('V','P','8','0')
         height, width = frames[0].shape[:2] 
-
-        # Initialize video writer
         out = cv2.VideoWriter(save_name, fourcc, 25.0, (width, height))
         for frame in frames:
-            out.write(frame)  # Write frame to the video
-
+            out.write(frame) 
         out.release()
 
 
@@ -105,13 +97,10 @@ def get_data():
     uploads_dir = rf'C:\misha\reactNodeJsWorks\ArmyProjectDroneRecognition\WebSiteServer\uploads'
     video_path = os.path.join(uploads_dir, file_name)
     video_name = os.path.basename(video_path)
-    start_time_gpu = time.time()
     # VideoCreate(model, 'input_video.mp4', '/path/to/save', 'edited_video.mp4', '/path/to/uploads_dir')
-    VideoCreate(model,video_path,uploads_dir,video_name)
-    # DroneTracker(model,video_path,video_name)
-    end_time_gpu = time.time()
-    gpu_time = end_time_gpu - start_time_gpu
-    print(gpu_time)
+    # VideoCreate(model,video_path,uploads_dir,video_name)
+    size=DroneTracker(model,video_path,video_name)
+    newEditedVideo(video_name,size)
     print(file_name)
     obj = MongoUpdateFile(fileId)
     obj.updateFileById()

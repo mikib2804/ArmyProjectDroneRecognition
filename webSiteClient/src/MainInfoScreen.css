@@ -33,7 +33,7 @@
 .gettInfo{
   display: flex;
   justify-content: center;
-  width: 100%;
+  width: 98%;
   height: 10%;
   padding: 5px;
   text-align: center; /* Center text horizontally */
@@ -149,4 +149,19 @@
   background-color: #0a2257;
   box-shadow: 0 5px #666;
   transform: translateY(4px);
+}
+
+.statusContainner{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  width: 20%;
+}
+.nameAndDateContainer{
+  white-space: pre-wrap;
+  display: contents;
+}
+.CiCircleCheckStl{
+  background-color: rgb(76, 99, 76);
+  border-radius: 100%;
 }

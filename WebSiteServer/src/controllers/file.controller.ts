@@ -14,7 +14,7 @@ const convertTime=()=>{
 export const fileToUpload = async (req: Request, res: Response) => {
   const userGot = await ClientModel.find({ userName: req.body.message });
   console.log(`the id of the logged user is ${userGot[0]._id}`);
-  
+  console.log(req.file);
   if (!req.body) {
     return res.status(400).json({ message: "Missing required parameters" });
   }
@@ -24,6 +24,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
       const fileName = req.file.fieldname;
       const fileType = req.file.mimetype;
       const fileSize = req.file.size;
+      const videoName = req.file.originalname;
       const pathF = req.file.path;
       const ready=false;
       const date = convertTime();
@@ -38,6 +39,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
           userId,
           fileName,
           fileType,
+          videoName,
           pathF,
           fileSize,
           date,
@@ -88,6 +90,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
     // console.log(typeof req.query.message)
     if(req.query.message){
       const fileName:string = req.query.message as string;
+      console.log(fileName);
       if(fileName){
         console.log('found')
         let stringWithoutQuotes: string = fileName.replace(/^"(.*)"$/, '$1');
