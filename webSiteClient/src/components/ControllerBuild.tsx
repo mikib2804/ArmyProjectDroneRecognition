@@ -76,7 +76,7 @@ const ControllerBuild: React.FC = () => {
       icon: "warning"});}
     }
     else{
-      {Swal.fire({ title: "Auto Mode Poused !!! ",
+      {Swal.fire({ title: "Auto Mode Paused !!! ",
       icon: "warning"});}
     }
   }
