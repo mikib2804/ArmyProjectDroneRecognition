@@ -1,0 +1,31 @@
+# ultralytics.engine.results.Boxes object with attributes:
+
+# cls: tensor([0.])
+# conf: tensor([0.8255])
+# data: tensor([[153.7544, 100.0201, 289.5060, 190.9537,   0.8255,   0.0000]])
+# id: None
+# is_track: False
+# orig_shape: (298, 458)
+# shape: torch.Size([1, 6])
+# xywh: tensor([[221.6302, 145.4869, 135.7516,  90.9336]])
+# xywhn: tensor([[0.4839, 0.4882, 0.2964, 0.3051]])
+# xyxy: tensor([[153.7544, 100.0201, 289.5060, 190.9537]])
+# xyxyn: tensor([[0.3357, 0.3356, 0.6321, 0.6408]])
+# from ultralytics import YOLO
+# import os
+
+
+import numpy as np
+#from numba import jit, cuda
+# to measure exec time
+#from timeit import default_timer as timer   
+import torch
+#torch.zeros(1).cuda()
+print(torch.cuda.is_available())
+# normal function to run on cpu
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+#device = torch.device( "cpu")
+print(rf'printing {device} ')
+model_path = os.path.join('runs', 'detect', 'train', 'weights', 'best.pt')
+model=YOLO(model_path).to(device)
+results=model.predict(source='0',show=True,save=True,conf=0.5)

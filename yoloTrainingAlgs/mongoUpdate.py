@@ -1,13 +1,22 @@
 from bson import ObjectId
 from pymongo import MongoClient
-
+import os
 class MongoUpdateFile:
     mongo_client = MongoClient('mongodb://localhost:27017')
     db = mongo_client.LostData
     col = db["filems"]
+    DetectTbl=db["dtections"]
     
-    def __init__(self, fileid):
+    # def __init__(self, fileid):
+    #     self.global_fileid = fileid
+        
+    def __init__(self,fileid, originalname,mimetype,buffer,confLevel,xyxy):
         self.global_fileid = fileid
+        self.global_originalname = originalname
+        self.global_mimetype=mimetype
+        self.global_buffer=buffer
+        self.global_confLevel=confLevel
+        self.global_xyxy=xyxy
 
     def updateFileById(self):
         total_docs = MongoUpdateFile.col.count_documents({})
@@ -15,5 +24,29 @@ class MongoUpdateFile:
         doc = MongoUpdateFile.col.find_one_and_update(
             {"_id": ObjectId(self.global_fileid)},
             {"$set": {"ready": True}},
+            upsert=True
+        )
+    
+    def saveVideoData(self):
+        new_object = {
+            'userId': self.global_fileid,
+            'originalname':self.global_originalname ,
+            'mimetype': self.global_mimetype,
+            'buffer': self.global_buffer,
+            'confLevel': self.global_confLevel,
+            'xyxy': self.global_xyxy,    
+        }
+        insert_result = MongoUpdateFile.DetectTbl.insert_one(new_object)
+        inserted_id = insert_result.inserted_id
+        # print(f"Inserted global fileid ID: {self.global_fileid}")
+        # print(f"Inserted document ID: {inserted_id}")
+        doctetect = MongoUpdateFile.DetectTbl.find_one_and_update(
+            {"_id": ObjectId(self.global_fileid)},
+            {'$set': {"userId": self.global_fileid}},
+            upsert=True
+        )
+        docfile = MongoUpdateFile.col.find_one_and_update(
+            {"_id": ObjectId(self.global_fileid)},
+            {'$push': {'DtectionsHistory': inserted_id}},
             upsert=True
         )

@@ -11,6 +11,7 @@ const fileSchema = new Schema(
     fileSize:{ type: Number, required: true },
     date: { type: String, required: true },
     ready:{ type: Boolean, required: true },
+    DtectionsHistory: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Dtections' }],
   },
   { versionKey: false }
 );

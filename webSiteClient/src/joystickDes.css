@@ -106,8 +106,8 @@
     width: 30%;
     height: 30%;
     text-align: center;
-    line-height: 40px;
-    font-size: 20px;
+    /* line-height: 40px; */
+    font-size: 100%;
     border: none;
     border-radius: 8px;
     border: solid black 6px;
