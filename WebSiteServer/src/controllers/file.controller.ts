@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 const multer = require("multer");
 import { ClientModel } from "../models/Client";
 import {FileModel} from "../models/FileM";
+import {DtectionModel}from "../models/Dtections"
 const fs = require('fs');
 const path = './uploads';
 const currentTimestamp = Date.now();
@@ -36,7 +37,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
           return res.status(200).json({ message: "NotVideo" });
         }
         const newFile = new FileModel({
-          userId,
+          userId: userId,
           fileName,
           fileType,
           videoName,
@@ -89,24 +90,43 @@ export const fileToUpload = async (req: Request, res: Response) => {
   export const GetEditedFile = async (req: Request, res: Response) => {
     // console.log(typeof req.query.message)
     if(req.query.message){
-      const fileName:string = req.query.message as string;
-      console.log(fileName);
-      if(fileName){
-        console.log('found')
-        let stringWithoutQuotes: string = fileName.replace(/^"(.*)"$/, '$1');
-        console.log( stringWithoutQuotes);
-        let editedFilePath=addEditedToFileName(stringWithoutQuotes)
-        // getFileIfExists(`${editedFilePath}`);
-        fs.readFile(`${editedFilePath}`, (err: any, file: any) => {
-          if (err) {
-            console.error('Error reading the file:', err);
-            return res.status(500).send('Error reading the file');
-          }
-          console.log('File read successfully');
-          res.setHeader('Content-Type', 'video/mp4');
-          return res.status(200).send(file);
-        });
+      if (typeof req.query.message === 'string') {
+        const [receivedFileName, receivedFileId]: string[] = req.query.message.split(',');
+        // console.log('the log',req.query.message);
+        // const fileName:string = req.query.message as string;
+        if(receivedFileName){
+          console.log('found')
+          let stringWithoutQuotes: string = receivedFileName.replace(/^"(.*)"$/, '$1');
+          let idWithoutQuotes: string = receivedFileId.replace(/^"(.*)"$/, '$1');
+          // console.log( stringWithoutQuotes);
+          let editedFilePath=addEditedToFileName(stringWithoutQuotes)
+          // getFileIfExists(`${editedFilePath}`);
+          fs.readFile(`${editedFilePath}`, async (err: any, file: any) => {
+            if (err) {
+              console.error('Error reading the file:', err);
+              return res.status(500).send('Error reading the file');
+            }
+            console.log('File read successfully');
+            res.setHeader('Content-Type', 'video/mp4');
+            const result = await DtectionModel.find({videoId:idWithoutQuotes}).select('-buffer').exec();
+            // const foundDocumentsArray = result.map((doc) => doc.toObject());
+            // console.log('the data',foundDocumentsArray);
+            var data = {
+              "fileData": {
+                  "file":file,
+                  "droneData":  result
+              }
+              
+          }; 
+          console.log(data);
+          // const query = { videoId: idWithoutQuotes };
+          // const result = DtectionModel.find(query).exec();
+          // console.log(idWithoutQuotes);
+            return res.status(200).send(data);
+          });
+        }
       }
+
     }
   };
 

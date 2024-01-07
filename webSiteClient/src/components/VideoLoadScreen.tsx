@@ -12,7 +12,7 @@ function VideoLoadScreen() {
   const [clicked,setclicked]=useState(false);
   const API_URL = 'http://localhost:8000/zzz/clients';
   const [loading, setLoading] = useState(true);
-  const [backehandData,setbackehandData]=useState([]);
+  const [droneData,setDroneData]=useState([]);
   const [fileURL, setFileURL] = useState<string | null>(null);
   const navigate=useNavigate();
   const refreshPage = (nav: string)=>{
@@ -20,21 +20,23 @@ function VideoLoadScreen() {
     }
   useEffect(() => {
     async function start() {
-      const fileId = localStorage.getItem('id');
-      if (fileId) {
+      const fileName = localStorage.getItem('fileName');
+      const fileId=localStorage.getItem('id');
+      console.log(fileName);
+      if (fileName&&fileId) {
         try {
-          const response = await fetch(`${API_URL}/getEdited?message=${encodeURIComponent(fileId)}`, {
-            method: 'GET',
-          })
-          if (response.ok) {
-            const arrayBuffer = await response.arrayBuffer();
-            const blob = new Blob([arrayBuffer]);
-            const objectURL = URL.createObjectURL(blob);
-            console.log(objectURL);
+          const response = await axios.get(`${API_URL}/getEdited?message=${encodeURIComponent(fileName + ',' + fileId)}`);
+          console.log(await response.data.fileData);
+          if (response) {
+            const bufferData = response.data.fileData.file.data; // Assuming data is the property containing buffer data
+            const arrayBuffer = new Uint8Array(bufferData).buffer; // Converting Buffer to ArrayBuffer
+            const blob = new Blob([arrayBuffer]); // Create Blob from ArrayBuffer
+            const objectURL = URL.createObjectURL(blob)
+            // console.log(objectURL);
             setFileURL(objectURL);
-            
+            setDroneData(await response.data.fileData.droneData);
           } else {
-            console.error('Error fetching data:', response.status);
+            console.error('Error fetching data:', response);
           }
         } catch (error) {
           console.error('Error fetching data:', error);
@@ -47,37 +49,16 @@ function VideoLoadScreen() {
   }, []);
   
 
-console.log(backehandData);
+// console.log(backehandData);
+  const mapDivsByDroneData=()=>{
+        return(<>{droneData.map((gett:any,index)=>
+      <div className="droneDetectDataContainer"key={index}>
+        {<>{console.log('thelog',gett)}</>}
+         {index} drone detected  {gett.confLevel}
+      </div>
+      )}</>)}
+  
 
-
-
-  const handleGetEditedFIle = async (e: React.FormEvent) => {
-    const fileId =  localStorage.getItem('id');
-    console.log('hello');
-
-    try {
-      setclicked(true);
-      const response = await axios.get(`${API_URL}/getEdited?id=${fileId}`,{
-        responseType: 'arraybuffer',
-        
-        // Set responseType to 'arraybuffer' to receive binary data
-      });
-      setTimeout(() => {
-        console.log('loading');
-        setLoading(false);
-      }, 2000);
-      console.log('Response data:', response.data);
-      console.log('Content-Type:', response.headers['content-type']);
-      const blob = new Blob([response.data]);
-      const objectURL = URL.createObjectURL(blob);
-      console.log(objectURL);
-      setFileURL(objectURL);
-      // convertTime(currentTimestamp)
-    } catch (error) {
-      console.error('Error fetching data:', error);
-      setLoading(false);
-    }
-  };
   return (
     <>
         <NavigationBar/>
@@ -93,7 +74,7 @@ console.log(backehandData);
                         }
                 </div>
                 <div className="thin-div">
-                Thinner Div Content
+                {mapDivsByDroneData()}
                 </div>
                 
               </div>

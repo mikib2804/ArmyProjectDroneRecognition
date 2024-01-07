@@ -11,6 +11,7 @@ import { CiCircleCheck } from "react-icons/ci";
 import { MdEdit } from "react-icons/md";
 import { FaCamera } from "react-icons/fa";
 import { IoIosCheckmarkCircle } from "react-icons/io";
+import ControllerBuild from "./ControllerBuild";
 
 function mainInfoScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -29,16 +30,21 @@ function mainInfoScreen() {
   }]);
 
   useEffect(()=>{
+    const controller=new AbortController();
     async function start() {
       let userName ='';
       const storedData = localStorage.getItem('name');
+      const id= localStorage.getItem('id');
       if(storedData){
         const userData = JSON.parse(storedData);
         userName = userData.userName;
       }
       const data = await fetch(`${API_URL}/allFiles?message=${encodeURIComponent(userName)}`, {
         method: 'GET'
-      }).then(response => response.json()).then(data => {setbackehandData(data);
+      }).then(response => response.json()).then(data => {setbackehandData(data)
+        return()=>{
+          controller.abort();
+        };
       }).catch((err) => console.log(err))
       
   }
@@ -49,16 +55,17 @@ function mainInfoScreen() {
   const refreshPage = (nav: string)=>{
     navigate(nav);
     }
-    const handleTheVidiD=(pathF:string)=>{
-      localStorage.removeItem("fileName");
-      localStorage.setItem("id", JSON.stringify(pathF));
+    const handleTheVidiD=(pathF:string,id:string)=>{
+      // localStorage.removeItem("fileName");
+      localStorage.setItem("fileName", JSON.stringify(pathF));
+      localStorage.setItem("id", JSON.stringify(id));
     }
   const makeDivFromData=()=>{
     if(!search){
     return(<>{backehandData.map((gett:any,index)=>
       <div className="gettInfo"key={index}>
         {<>{console.log('thelog',gett)}</>}
-        <div className="VideoPlays" onClick={()=>{refreshPage('/VideoPlay'),handleTheVidiD(gett.pathF)}}>
+        <div className="VideoPlays" onClick={()=>{refreshPage('/VideoPlay'),handleTheVidiD(gett.pathF,gett._id)}}>
           <div className="nameAndDateContainer">
             <div className="vidName">
               {gett.videoName && gett.videoName.length >= 20 ? (
@@ -92,7 +99,7 @@ function mainInfoScreen() {
         return(<>{backehandData.filter((item:any) => (item.date+item.videoName).toLowerCase().includes(search.toLowerCase())).map((gett:any,index) => (          
           <div className="gettInfo"key={index}>
             {<>{console.log('thelog',gett)}</>}
-            <div className="VideoPlays" onClick={()=>{refreshPage('/VideoPlay'),handleTheVidiD(gett.pathF)}}>
+            <div className="VideoPlays" onClick={()=>{refreshPage('/VideoPlay'),handleTheVidiD(gett.pathF,gett._id)}}>
               <div className="nameAndDateContainer">
                 <div className="vidName">
                   {gett.videoName && gett.videoName.length >= 20 ? (

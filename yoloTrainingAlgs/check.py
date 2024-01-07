@@ -46,7 +46,8 @@ class DroneDetection:
             # cv2.imwrite(rf'{folder_path}/ultralytics_crop_' + str(counter) + '.txt', box)
             file_object = open(rf'{str(folder_path)}/ultralytics_crop_' + str(counter) + '.txt', "w")
             if(self.fileId and video_name and binary_data and confLevel and box):
-                obj = MongoUpdateFile(self.fileId,video_name,'png',binary_data,confLevel,box)
+                confBy = f'{confLevel:.3f}'
+                obj = MongoUpdateFile(self.fileId,video_name,'png',binary_data,confBy,box)
                 obj.saveVideoData()
             file_object.write(f"{str(box)}\n")
             file_object.write(str(confLevel))
@@ -108,7 +109,7 @@ class DroneDetection:
                 break
         cap.release()
         cv2.destroyAllWindows()
-        self.newEditedVideo(rf'video (1080p).mp4',local_size)
+        self.newEditedVideo(video_name,local_size)
         
         
         

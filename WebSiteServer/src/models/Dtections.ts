@@ -3,7 +3,7 @@ import mongoose, { Schema, InferSchemaType } from "mongoose";
 // Schema
 const detectionSchema = new Schema(
     {
-      userId:{type:mongoose.Schema.Types.ObjectId},
+      videoId:{type:String},
       originalname: { type: String },
       mimetype: { type: String },
       buffer: { type: Buffer },

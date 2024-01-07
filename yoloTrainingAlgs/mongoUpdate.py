@@ -29,7 +29,7 @@ class MongoUpdateFile:
     
     def saveVideoData(self):
         new_object = {
-            'userId': self.global_fileid,
+            'videoId': self.global_fileid,
             'originalname':self.global_originalname ,
             'mimetype': self.global_mimetype,
             'buffer': self.global_buffer,
