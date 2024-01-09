@@ -24,7 +24,6 @@ class DroneDetection:
             frame_np = np.array(frame)
             # Convert RGB to BGR (as OpenCV uses BGR)
             frame_bgr = cv2.cvtColor(frame_np, cv2.COLOR_RGB2BGR)
-            # Write the frame to the video
             video.write(frame_np)
         # Release the video object
         self.frames.clear()
@@ -42,8 +41,6 @@ class DroneDetection:
             _, buffer = cv2.imencode('.jpg', img)
             # Specify the format as per your image format (JPEG, PNG, etc.)
             binary_data = buffer.tobytes()
-            # print(binary_data)
-            # cv2.imwrite(rf'{folder_path}/ultralytics_crop_' + str(counter) + '.txt', box)
             file_object = open(rf'{str(folder_path)}/ultralytics_crop_' + str(counter) + '.txt', "w")
             if(self.fileId and video_name and binary_data and confLevel and box):
                 confBy = f'{confLevel:.3f}'
