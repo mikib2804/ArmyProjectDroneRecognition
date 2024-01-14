@@ -3,6 +3,7 @@ const multer = require("multer");
 import { ClientModel } from "../models/Client";
 import {FileModel} from "../models/FileM";
 import {DtectionModel}from "../models/Dtections"
+import {TrackModel}from "../models/Tracking"
 const fs = require('fs');
 const path = './uploads';
 const currentTimestamp = Date.now();
@@ -108,7 +109,8 @@ export const fileToUpload = async (req: Request, res: Response) => {
             }
             console.log('File read successfully');
             res.setHeader('Content-Type', 'video/mp4');
-            const result = await DtectionModel.find({videoId:idWithoutQuotes}).select('-buffer').exec();
+            // .select('-buffer')
+            const result = await TrackModel.find({videoId:idWithoutQuotes}).exec();
             // const foundDocumentsArray = result.map((doc) => doc.toObject());
             // console.log('the data',foundDocumentsArray);
             var data = {

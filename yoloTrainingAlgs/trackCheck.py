@@ -3,18 +3,23 @@ import cv2
 import numpy as np
 from ultralytics import YOLO
 import os
+from mongoUpdate import MongoUpdateFile
 
 class DroneTracker:
-    def __init__(self,video_path,fileId):
+    
+    def __init__(self,video_path,video_name,fileId):
         self.model_path = os.path.join('runs', 'detect', 'train', 'weights', 'best.pt')
         self.model=YOLO(self.model_path)
         self.fileId=fileId
         self.cap = cv2.VideoCapture(video_path)
         self.track_history = defaultdict(lambda: [])
         self.class_names = []
+        self.video_name=video_name
         self.amount_detected = 0
         self.speed = 0
-        
+        self.frames=[]
+    
+    
     def calcSpeed(self,track):
         if len(track) > 1:
             dx = track[-1][0] - track[-2][0]
@@ -22,36 +27,97 @@ class DroneTracker:
             distance = np.sqrt(dx**2 + dy**2)
             time_elapsed = 1
             speed = distance / time_elapsed
-            speed = round(self.speed, 2)
+            print(speed)
+            print(round(speed))
             return speed
+        else:
+            return 0
     
     def getDroneAmount(self,amount_detected,track_id):
-        return max(amount_detected, track_id)
+        if(amount_detected+1>track_id):
+            return amount_detected,False
+        else:
+            return track_id,True
     
+    def creatNewImgPhoto(self,video_name):
+        file_name_without_extension = os.path.splitext(video_name)[0]
+        folder_name = rf'edited_Folder_For_{file_name_without_extension}'
+        parent_directory = 'videos'
+        # Create the directory with the specified name
+        folder_path = os.path.join(parent_directory, folder_name)
+        os.makedirs(folder_path, exist_ok=True)
+        return folder_path
+
+    def saveCroppedImage(self,img,box,video_name,counter,confLevel):
+        folder_path=self.creatNewImgPhoto(video_name)
+        x1, y1, x2, y2 = box
+        # Crop the object using the bounding box coordinates
+        ultralytics_crop_object = img[int(y1):int(y2), int(x1):int(x2)]
+        print(ultralytics_crop_object)
+        # Save the cropped object as an image
+        cv2.imwrite(rf'{folder_path}/ultralytics_crop_' + str(counter) + '.png', ultralytics_crop_object)
+        _, buffer = cv2.imencode('.png', img)
+        # Specify the format as per your image format (JPEG, PNG, etc.)
+        binary_data = buffer.tobytes()
+        # base64_string = base64.b64encode(binary_data).decode('utf-8')
+        # .tobytes()
+        file_object = open(rf'{str(folder_path)}/ultralytics_crop_' + str(counter) + '.txt', "w")
+        if(self.fileId and video_name and binary_data and confLevel and box):
+            confBy = f'{confLevel:.3f}'
+            obj = MongoUpdateFile(self.fileId,video_name,'png',binary_data,confBy,box)
+            obj.addNewDroneById(counter)
+        file_object.write(f"{str(box)}\n")
+        file_object.write(str(confLevel))
+        file_object.close()
+            
     def track_drones(self,boxes,track_ids,conf_levels,annotated_frame):
         for box, track_id, conf_level, obj_class in zip(boxes, track_ids, conf_levels, self.class_names):
             x, y, w, h = box
-            self.amount_detected = self.getDroneAmount(self.amount_detected, track_id)
             track = self.track_history[track_id]
             track.append((float(x), float(y)))  # x, y center point
-
+            print(len(track))
             self.speed=self.calcSpeed(track)
-            
+            print('the speed',self.speed)
             color = (255, 0, 0)
             cv2.rectangle(annotated_frame, (int(x - w / 2), int(y - h / 2)), (int(x + w / 2), int(y + h / 2)), color, thickness=2)
             label = f"Class: {obj_class}, Confidence: {(conf_level*100):.3f}%"
             cv2.putText(annotated_frame, label, (int(x - w / 2), int(y - h / 2) - 25), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, thickness=2)
-            cv2.putText(annotated_frame, f"ID: {track_id}, Speed: {self.speed} units/frame", (int(x - w / 2), int(y - h / 2) - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, thickness=2)
+            cv2.putText(annotated_frame, f"ID: {track_id}, Speed: {self.speed:.3f} units/frame", (int(x - w / 2), int(y - h / 2) - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, thickness=2)
             if len(track) > 40:
                 track.pop(0)
-            
+            self.amount_detected,isNewDetected= self.getDroneAmount(self.amount_detected, track_id)
             points = np.hstack(track).astype(np.int32).reshape((-1, 1, 2))
             cv2.polylines(annotated_frame, [points], isClosed=False, color=(0, 0, 254), thickness=5)
-
+        # save the crope image
+        if(isNewDetected):
+            # convert to x1 y1 x2 y2 from x y w h
+            newBoxes=int(x - w / 2), int(y - h / 2), int(x + w / 2), int(y + h / 2)
+            self.saveCroppedImage(annotated_frame,newBoxes,self.video_name,track_id,conf_level)
+        self.frames.append(annotated_frame)
         cv2.imshow("YOLOv8 Tracking", annotated_frame)
+    
+    
+    def newEditedVideo(self,video_name,size):
+        toSave_video_path = rf'C:\misha\reactNodeJsWorks\ArmyProjectDroneRecognition\WebSiteServer\uploads\edited_{video_name}'
+        fourcc = cv2.VideoWriter_fourcc('V','P','8','0')
+        video = cv2.VideoWriter(toSave_video_path, fourcc, 30, size)
+        for frame in self.frames:
+            # Convert PIL Image to numpy array
+            frame_np = np.array(frame)
+            # Convert RGB to BGR (as OpenCV uses BGR)
+            frame_bgr = cv2.cvtColor(frame_np, cv2.COLOR_RGB2BGR)
+            video.write(frame_np)
+        # Release the video object
+        self.frames.clear()
+        video.release()
+    
+    
     
     def track_video(self):
         while self.cap.isOpened():
+            width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH) + 0.5)
+            height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT) + 0.5)
+            local_size = (width, height)
             success, frame = self.cap.read()
             frame_rate = self.cap.get(cv2.CAP_PROP_FPS)
             if success:
@@ -62,6 +128,7 @@ class DroneTracker:
                 conf_levels = results[0].boxes.conf.cpu().tolist() if hasattr(results[0].boxes, 'conf') else []
                 annotated_frame = frame.copy()
                 self.track_drones(boxes,track_ids,conf_levels,annotated_frame)
+                # self.saveCroppedImage(frame,boxes,self.video_name,counter,confLevel)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
             else:
@@ -69,11 +136,11 @@ class DroneTracker:
 
         self.cap.release()
         cv2.destroyAllWindows()
+        self.newEditedVideo(self.video_name,local_size)
         print('Amount of detected drones:', self.amount_detected)
 
 # Usage:
-model_path = os.path.join('runs', 'detect', 'train', 'weights', 'best.pt')
-video_path = rf"C:\misha\reactNodeJsWorks\ArmyProjectDroneRecognition\WebSiteServer\uploads\video (1080p).mp4"
-
-drone_tracker = DroneTracker(model_path, video_path)
-drone_tracker.track_drones()
+# video_path = rf"C:\misha\reactNodeJsWorks\ArmyProjectDroneRecognition\WebSiteServer\uploads\video (1080p).mp4"
+# video_name=rf'uploads\video (1080p).mp4'
+# drone_tracker = DroneTracker(video_path,video_name,'659a9427de71a9317a8d0ae0')
+# drone_tracker.track_video()

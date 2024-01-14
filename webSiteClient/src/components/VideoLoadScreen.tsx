@@ -6,7 +6,7 @@ import axios from 'axios';
 import {GiReturnArrow} from 'react-icons/gi'
 import { Navigate, useNavigate } from 'react-router-dom';
 import {AiFillHome} from 'react-icons/ai'
-
+import { Buffer } from 'buffer';
 
 function VideoLoadScreen() {
   const [clicked,setclicked]=useState(false);
@@ -47,16 +47,36 @@ function VideoLoadScreen() {
     }
     start();
   }, []);
-  
+  const imageFromBuffer=(buffer: Buffer)=>{
+    var buf = buffer;
+    var imageElem = document.createElement('img');
+    imageElem.src = 'data:image/jpeg;base64,' + buf.toString('base64');
+  }
 
 // console.log(backehandData);
-  const mapDivsByDroneData=()=>{
-        return(<>{droneData.map((gett:any,index)=>
-      <div className="droneDetectDataContainer"key={index}>
-        {<>{console.log('thelog',gett)}</>}
-         {index} drone detected  {gett.confLevel}
-      </div>
-      )}</>)}
+const mapDivsByDroneData = () => {
+  return (
+    <>
+      {droneData.map((gett: any, index: number) => {
+        // Assuming `gett.buffer` is a Buffer object
+        const base64Image = `data:image/png;base64,${Buffer.from(gett.buffer.data).toString('base64')}`;
+        console.log(base64Image);
+        return (
+          <div className="droneDetectDataContainer" key={index}>
+            {console.log('thelog', gett.buffer)}
+            {index} drone detected {gett.confLevel}
+            <img
+              src={base64Image}
+
+              style={{ maxWidth: '100px', maxHeight: '100px' }}
+            />
+          </div>
+        );
+      })}
+    </>
+  );
+};
+
   
 
   return (

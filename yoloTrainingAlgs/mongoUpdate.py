@@ -6,6 +6,7 @@ class MongoUpdateFile:
     db = mongo_client.LostData
     col = db["filems"]
     DetectTbl=db["dtections"]
+    Trackesdb=db["trackes"]
     
     # def __init__(self, fileid):
     #     self.global_fileid = fileid
@@ -26,6 +27,17 @@ class MongoUpdateFile:
             {"$set": {"ready": True}},
             upsert=True
         )
+    
+    def addNewDroneById(self,droneId):
+            new_object = {
+            "videoId": self.global_fileid,
+            "originalname": self.global_originalname,
+            "droneId":droneId,
+            "buffer": self.global_buffer,
+            "confLevel": self.global_confLevel,
+            'xyxy': self.global_xyxy,  
+            }
+            MongoUpdateFile.Trackesdb.insert_one(new_object)
     
     def saveVideoData(self):
         new_object = {
