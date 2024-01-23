@@ -4,6 +4,9 @@ from flask_cors import CORS
 from check import DroneDetection
 from mongoUpdate import MongoUpdateFile
 from trackCheck import DroneTracker
+import asyncio
+from gunicorn import util
+
 class DroneServer:
     def __init__(self):
         self.file_name = ''
@@ -51,12 +54,13 @@ class DroneServer:
         obj.updateFileById()
         
         return jsonify({'drone video Completed': self.file_name})
+    
     def run(self):
         self.app.run(debug=True)  # Run the Flask app
 
 def main():
     obj = DroneServer()
-    obj.run()  # You need to call the run method to start the Flask server
+    obj.app.run()  # You need to call the run method to start the Flask server
 
 if __name__ == "__main__":
     main()

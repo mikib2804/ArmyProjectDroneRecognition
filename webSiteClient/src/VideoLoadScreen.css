@@ -48,6 +48,9 @@
     cursor: pointer;
     border-radius: 5px;
     background-color:#a7a7a7;
+    overflow-y: scroll;
+    margin-top: 3px;
+    
   }
   
   
@@ -62,7 +65,7 @@
     text-align: center;
     display: flex;
     flex-direction: column;
-
+    align-items: center;
   }
   .returnBtn{
     display: flex;
@@ -102,4 +105,19 @@
     33%{background-size:calc(100%/3) 0%  ,calc(100%/3) 100%,calc(100%/3) 100%}
     50%{background-size:calc(100%/3) 100%,calc(100%/3) 0%  ,calc(100%/3) 100%}
     66%{background-size:calc(100%/3) 100%,calc(100%/3) 100%,calc(100%/3) 0%  }
+}
+.imgContantContainer{
+  height: 100%;
+  width: 40%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  object-fit: cover;
+}
+.textContantContainer{
+  height: 100%;
+  width: 60%;
+  justify-content: start;
+  display: flex;
+  
 }

@@ -56,7 +56,7 @@ class DroneTracker:
         print(ultralytics_crop_object)
         # Save the cropped object as an image
         cv2.imwrite(rf'{folder_path}/ultralytics_crop_' + str(counter) + '.png', ultralytics_crop_object)
-        _, buffer = cv2.imencode('.png', img)
+        _, buffer = cv2.imencode('.png', ultralytics_crop_object)
         # Specify the format as per your image format (JPEG, PNG, etc.)
         binary_data = buffer.tobytes()
         # base64_string = base64.b64encode(binary_data).decode('utf-8')

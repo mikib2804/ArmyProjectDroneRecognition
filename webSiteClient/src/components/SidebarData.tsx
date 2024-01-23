@@ -32,7 +32,7 @@ export const SidebarData=[
     },{
         title:"Arduino Project",
         icon:<SiArduino/>,
-        link:"/arduinoController",
+        link:"/connectToServer",
     }
 ]
 

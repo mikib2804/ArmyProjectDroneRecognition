@@ -63,13 +63,19 @@ const mapDivsByDroneData = () => {
         console.log(base64Image);
         return (
           <div className="droneDetectDataContainer" key={index}>
-            {console.log('thelog', gett.buffer)}
-            {index} drone detected {gett.confLevel}
-            <img
-              src={base64Image}
+            {/* {console.log('thelog', gett.buffer)} */}
+            <div className=' textContantContainer '>
+              drone number {index} detected 
+              drone detection level is {gett.confLevel}%<br/>
+              found at (to add)
+            </div>
+            <div className='imgContantContainer'>
+              <img
+                src={base64Image}
+                style={{ maxWidth: '100px', maxHeight: '100px' }}
+              />
+            </div>
 
-              style={{ maxWidth: '100px', maxHeight: '100px' }}
-            />
           </div>
         );
       })}

@@ -1,9 +1,9 @@
 import express, { Request, Response, NextFunction } from 'express';
-const multer = require("multer");
 import { ClientModel } from "../models/Client";
 import {FileModel} from "../models/FileM";
 import {DtectionModel}from "../models/Dtections"
 import {TrackModel}from "../models/Tracking"
+
 const fs = require('fs');
 const path = './uploads';
 const currentTimestamp = Date.now();
@@ -74,20 +74,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
 
 
 
-  // export const GetEditedFile = async (req: Request, res: Response) => {
-  //   console.log(req.query)
-  //   const fileName = req.query.fileName;
-  //   console.log('Reading file:', `uploads/${fileName}`);
-  //   fs.readFile(`uploads/${fileName}`, (err: any, file: any) => {
-  //     if (err) {
-  //       console.error('Error reading the file:', err);
-  //       return res.status(500).send('Error reading the file');
-  //     }
-  //     console.log('File read successfully');
-  //     res.setHeader('Content-Type', 'video/mp4');
-  //     return res.status(200).send(file);
-  //   });
-  // };
+
   export const GetEditedFile = async (req: Request, res: Response) => {
     // console.log(typeof req.query.message)
     if(req.query.message){
@@ -131,6 +118,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
 
     }
   };
+  
 
   const addEditedToFileName=(filePath:string)=> {
     const path = require('path');

@@ -10,6 +10,7 @@ import { TbSettingsAutomation } from "react-icons/tb";
 import { FaFireExtinguisher } from "react-icons/fa";
 import Swal from 'sweetalert2'
 import { IoMdRadioButtonOn } from "react-icons/io";
+import axios from 'axios';
 
 const ControllerBuild: React.FC = () => {
   const [stickPosition, setStickPosition] = useState({ x: 0, y: 0 });
@@ -17,6 +18,7 @@ const ControllerBuild: React.FC = () => {
   const [toggleMenu, setToggleMenu] = useState(false);
   const [toggleDistance, setToggleDistance] = useState(false);
   const [toggleFiredec, setToggleFiredec] = useState(false);
+  const [ipInputStr, setipInputStr] = useState('');
   const [autoMode, setAutoMode] = useState(false);
   const joystickRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef<HTMLDivElement>(null);
@@ -80,6 +82,13 @@ const ControllerBuild: React.FC = () => {
       icon: "warning"});}
     }
   }
+  // ipAddress:string
+  const connecttoArduino=async ()=>{
+    const argument={command:'connect',params:''}
+    console.log(ipInputStr)
+    const response = await axios.post(`http://localhost:5173/api/setMethods`,argument);
+    console.log(await response.data.fileData);
+  }
   return (
     <>
       <NavigationBar />
@@ -88,6 +97,12 @@ const ControllerBuild: React.FC = () => {
             <h1> position X: {stickPosition.x| 0} position Y: {stickPosition.y| 0}</h1>
           </div>
         <div className='JoystickConatiner'>
+        <div className='connect'>
+        <label htmlFor="ipAddress">Arduino Ip Address:</label>
+        <input type="text" id="ipAddress" name="ipAddress" onChange={(e)=>setipInputStr(e.target.value)}
+        value={ipInputStr}/> 
+        <button className='connectbtn'onClick={()=>{connecttoArduino()}}></button>
+        </div>
           <div className='joyDiv'>
             <div className='ButtonContainer'>
               <button className='leftArrow'><IoIosArrowBack/></button>

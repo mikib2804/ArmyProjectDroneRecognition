@@ -213,10 +213,11 @@ function mainInfoScreen() {
             </div>
             
             <div className="contantPlace">
+            {/* <img className='imgSpider'  src="src\components\images\Screenshot_1.png" alt="Girl in a jacket"/>  */}
               {makeDivFromData()}
-                <div className="contantVid">
+                {/* <div className="contantVid">
                   <div className="VideoTime">{timestamp}</div>
-                </div>
+                </div> */}
             </div>
                 
             </div>

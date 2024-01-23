@@ -50,6 +50,7 @@
   text-align: center;
   align-items: center;
   justify-content: space-around;
+  z-index: 1;
 }
 .contantVid{
   margin: auto;
@@ -70,10 +71,13 @@
     border-radius: 5px;
     background-color: white;
     overflow-y: scroll;
-    justify-content: center;
+    /* justify-content: center; */
     display: flex;
     padding: 8px;
     flex-direction: column;
+    background-image: url("C:\misha\reactNodeJsWorks\ArmyProjectDroneRecognition\webSiteClient\src\components\images\Screenshot_1.png");
+    opacity: .9;
+    background-color: #0a2257;
 }
 .footer-content{
   width: 100%;
@@ -164,4 +168,10 @@
 .CiCircleCheckStl{
   background-color: rgb(76, 99, 76);
   border-radius: 100%;
+}
+.imgSpider{
+  position: fixed;
+  width: 100%;
+  height: 100%;
+
 }
