@@ -57,7 +57,7 @@ class DroneServer:
     
     def run(self):
         self.app.run(debug=True)  # Run the Flask app
-
+ 
 def main():
     obj = DroneServer()
     obj.app.run()  # You need to call the run method to start the Flask server

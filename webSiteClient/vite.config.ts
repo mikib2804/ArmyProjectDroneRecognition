@@ -11,6 +11,12 @@ export default defineConfig({
         secure: false,
         rewrite: (path) => path.replace(/^\/api/, '')
       },
+      '/ws': {
+        target: 'ws://192.168.1.137/',
+        changeOrigin: true,
+        secure: false,
+        rewrite: (path) => path.replace(/^\/socket.io/, '')
+      },
     }, 
   } ,
   plugins: [react()],

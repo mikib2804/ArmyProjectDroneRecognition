@@ -7,6 +7,7 @@ import {GiReturnArrow} from 'react-icons/gi'
 import { Navigate, useNavigate } from 'react-router-dom';
 import {AiFillHome} from 'react-icons/ai'
 import { Buffer } from 'buffer';
+import io from "socket.io-client";
 
 function VideoLoadScreen() {
   const [clicked,setclicked]=useState(false);
@@ -20,6 +21,14 @@ function VideoLoadScreen() {
     }
   useEffect(() => {
     async function start() {
+      const socket=io("http://localhost:8000");
+      socket.on("Data", (data) => {
+        console.log(data);
+      });
+      socket.on("Temperature", (data) => {
+        console.log(data);
+      });
+      socket.emit("Realtime", "Realll");
       const fileName = localStorage.getItem('fileName');
       const fileId=localStorage.getItem('id');
       console.log(fileName);

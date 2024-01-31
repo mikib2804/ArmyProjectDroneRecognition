@@ -20,13 +20,15 @@ function Login() {
       navigate(nav);
       }
       const connecttoArduino=async ()=>{
-        if(ipInputStr==='192.168.1.137'){
+        if(ipInputStr){
             try {
             const argument={command:'connect',params:''}
             console.log(ipInputStr)
             const response = await axios.post(`http://localhost:5173/api/setMethods`,argument);     
             console.log(await response.data);
-            refreshPage('/arduinoController');
+            if (await response.data==='success'){
+                refreshPage('/arduinoController');
+            }
             }catch (error) {
                 console.error('Error connecting to the server:', error);
                 alert('Error connecting to the server !!!');   

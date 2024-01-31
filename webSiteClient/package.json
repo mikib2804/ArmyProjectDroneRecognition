@@ -19,7 +19,9 @@
     "react-loader-spinner": "^5.4.5",
     "react-router-dom": "^6.18.0",
     "react-sweet-progress": "^1.1.2",
+    "react-use-websocket": "^3.0.0",
     "semantic-ui-react": "^2.1.4",
+    "socket.io-client": "^4.4.0",
     "sweetalert2": "^11.10.1"
   },
   "devDependencies": {

@@ -11,6 +11,7 @@ import { FaFireExtinguisher } from "react-icons/fa";
 import Swal from 'sweetalert2'
 import { IoMdRadioButtonOn } from "react-icons/io";
 import axios from 'axios';
+import {io ,Socket }from 'socket.io-client';
 
 const ControllerBuild: React.FC = () => {
   const [stickPosition, setStickPosition] = useState({ x: 0, y: 0 });
@@ -22,8 +23,13 @@ const ControllerBuild: React.FC = () => {
   const [autoMode, setAutoMode] = useState(false);
   const joystickRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef<HTMLDivElement>(null);
+  const [socket, setSocket] =useState<Socket  | null>(null);
+  const [isConnected, setIsConnected] = useState(Boolean);
 
   useEffect(() => {
+    //const newSocket = io(`ws://localhost:5173/ws`);
+    const socket = new WebSocket(`ws://localhost:5173/ws`)
+    // `http://localhost:5173/ws`
     // Centering the stick initially
     if (joystickRef.current && stickRef.current) {
       const joystickRect = joystickRef.current.getBoundingClientRect();
@@ -34,6 +40,29 @@ const ControllerBuild: React.FC = () => {
 
       setStickPosition({ x: centerX, y: centerY });
     }
+    
+    // setSocket(newSocket);
+    // function onConnect() {
+    //   setIsConnected(true);
+    //   console.log('connected');
+    // }
+
+    // function onDisconnect() {
+    //   setIsConnected(false);
+    //   console.log('diconnected');
+    // }
+    // newSocket.on('connect', onConnect);
+    // newSocket.on('disconnect', onDisconnect);
+    // return () =>{  newSocket.off('connect', onConnect);
+    // newSocket.off('disconnect', onDisconnect); newSocket.close()};
+    socket.addEventListener("open", event => {
+      socket.send("Connection established")
+    });
+    
+    // Listen for messages
+    socket.addEventListener("message", event => {
+      console.log("Message from server ", event.data)
+    });
   }, []);
 
   const handleStickMouseDown = () => {
@@ -83,11 +112,25 @@ const ControllerBuild: React.FC = () => {
     }
   }
   // ipAddress:string
-  const connecttoArduino=async ()=>{
-    const argument={command:'connect',params:''}
-    console.log(ipInputStr)
+  const forwardDrivetoArduino=async ()=>{
+    const argument={command:'forwardDrive',params:''}
     const response = await axios.post(`http://localhost:5173/api/setMethods`,argument);
-    console.log(await response.data.fileData);
+    console.log(await response.data);
+  }
+  const backwardDrivetoArduino=async ()=>{
+    const argument={command:'backwardDrive',params:''}
+    const response = await axios.post(`http://localhost:5173/api/setMethods`,argument);
+    console.log(await response.data);
+  }
+  const leftDrivetoArduino=async ()=>{
+    const argument={command:'leftDrive',params:''}
+    const response = await axios.post(`http://localhost:5173/api/setMethods`,argument);
+    console.log(await response.data);
+  }
+  const rightDrivetoArduino=async ()=>{
+    const argument={command:'rightDrive',params:''}
+    const response = await axios.post(`http://localhost:5173/api/setMethods`,argument);
+    console.log(await response.data);
   }
   return (
     <>
@@ -97,18 +140,13 @@ const ControllerBuild: React.FC = () => {
             <h1> position X: {stickPosition.x| 0} position Y: {stickPosition.y| 0}</h1>
           </div>
         <div className='JoystickConatiner'>
-        <div className='connect'>
-        <label htmlFor="ipAddress">Arduino Ip Address:</label>
-        <input type="text" id="ipAddress" name="ipAddress" onChange={(e)=>setipInputStr(e.target.value)}
-        value={ipInputStr}/> 
-        <button className='connectbtn'onClick={()=>{connecttoArduino()}}></button>
-        </div>
+       
           <div className='joyDiv'>
             <div className='ButtonContainer'>
-              <button className='leftArrow'><IoIosArrowBack/></button>
-              <button className='rightArrow'><IoIosArrowForward/></button>
-              <button className='upArrow'><AiOutlineArrowUp/></button>
-              <button className='downArrow'><IoIosArrowDown/></button>
+              <button className='leftArrow' onClick={()=>{leftDrivetoArduino()}}><IoIosArrowBack/></button>
+              <button className='rightArrow'onClick={()=>{rightDrivetoArduino()}}><IoIosArrowForward/></button>
+              <button className='upArrow'onClick={()=>{forwardDrivetoArduino()}}><AiOutlineArrowUp/></button>
+              <button className='downArrow'onClick={()=>{backwardDrivetoArduino()}}><IoIosArrowDown/></button>
               <button className='iconplace' onClick={()=>{setAutoMode(!autoMode),alertyFire()}}id={autoMode?'activeAutoMode':''}><TbSettingsAutomation/></button>
                           </div>
             <div className='controlButtons'>
