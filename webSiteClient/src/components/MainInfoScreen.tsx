@@ -161,6 +161,7 @@ function mainInfoScreen() {
           ]);
           }
           const encodedFileName = encodeURIComponent(file.name);
+          console.log('kykyyyyy',response.data.fielMy._id);
           const res = await axios.get(`http://127.0.0.1:5000/api/data/?file=${encodedFileName}&id=${response.data.fielMy._id}`);
           // const userFound=backehandData.find(el => el._id ===response.data.fielMy._id);
           setbackehandData(prevData => prevData.map(item => {

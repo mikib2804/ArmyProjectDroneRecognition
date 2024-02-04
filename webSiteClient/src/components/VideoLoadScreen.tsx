@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState ,useRef } from 'react'
 import '../VideoLoadScreen.css'
 import Ownership from './Ownership'
 import NavigationBar from './NavigationBar'
@@ -12,55 +12,57 @@ import io from "socket.io-client";
 function VideoLoadScreen() {
   const [clicked,setclicked]=useState(false);
   const API_URL = 'http://localhost:8000/zzz/clients';
-  const [loading, setLoading] = useState(true);
   const [droneData,setDroneData]=useState([]);
-  const [fileURL, setFileURL] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const currentBlobUrl = useRef<string | null>(null);
+  const [frame,setframe]=useState('');
+  // const [videoRef, setVideoRef] = useState<HTMLVideoElement | null>(null);
+  const socket=io("http://localhost:5000");
   const navigate=useNavigate();
   const refreshPage = (nav: string)=>{
     navigate(nav);
     }
-  useEffect(() => {
-    async function start() {
-      const socket=io("http://localhost:8000");
-      socket.on("Data", (data) => {
-        console.log(data);
+
+    useEffect( () =>{async function start() {
+      const encodedFileName = encodeURIComponent('video (1080p).mp4');
+      const socket=io("http://localhost:5000");
+      const message={data: {
+              file: {encodedFileName},
+              id: "65bf488772af4d8dde4714ab"
+            }};
+      socket.emit('client_video_message', message);
+      socket.on('message_from_server', (newmessage) => {
+          // setReceivedMessage(message);
+          console.log(newmessage);
       });
-      socket.on("Temperature", (data) => {
-        console.log(data);
+      socket.on('video_chunk', (data) => 
+      {
+          // console.log(data);
+          setframe( "data:image/jpeg;base64," +data);
       });
-      socket.emit("Realtime", "Realll");
-      const fileName = localStorage.getItem('fileName');
-      const fileId=localStorage.getItem('id');
-      console.log(fileName);
-      if (fileName&&fileId) {
-        try {
-          const response = await axios.get(`${API_URL}/getEdited?message=${encodeURIComponent(fileName + ',' + fileId)}`);
-          console.log(await response.data.fileData);
-          if (response) {
-            const bufferData = response.data.fileData.file.data; // Assuming data is the property containing buffer data
-            const arrayBuffer = new Uint8Array(bufferData).buffer; // Converting Buffer to ArrayBuffer
-            const blob = new Blob([arrayBuffer]); // Create Blob from ArrayBuffer
-            const objectURL = URL.createObjectURL(blob)
-            // console.log(objectURL);
-            setFileURL(objectURL);
-            setDroneData(await response.data.fileData.droneData);
-          } else {
-            console.error('Error fetching data:', response);
-          }
-        } catch (error) {
-          console.error('Error fetching data:', error);
+      
+      return () => {
+       
+       
+        
+        // socket.off()
+        if(window.location.href!=='/VideoPlay'){
+          socket.on("disconnect", () => {
+            console.log("Disconnected from server");
+            // No need to call anything here, as the server-side function will be triggered
+        });
+          // const stopMessage='stopTrack';
+          // socket.emit('client_video_final', stopMessage);
+          socket.off('message_from_server');
+          socket.disconnect();
         }
-      } else {
-        console.log('No fileId found in localStorage');
+
+      };
       }
-    }
-    start();
-  }, []);
-  const imageFromBuffer=(buffer: Buffer)=>{
-    var buf = buffer;
-    var imageElem = document.createElement('img');
-    imageElem.src = 'data:image/jpeg;base64,' + buf.toString('base64');
-  }
+      start();
+
+    }, []);
+
 
 // console.log(backehandData);
 const mapDivsByDroneData = () => {
@@ -100,13 +102,21 @@ const mapDivsByDroneData = () => {
             <div className="container">
               <div className='contantContainer'>
               <div className="video-container">
-                {fileURL ? (
-                    <video  width="95%" height="95%"  controls>
-                            <source src={fileURL} type="video/mp4" />
-                        </video>
-                        ):
-                        <div className="loader"></div> 
-                        }
+              {/* <video id="videoPlayer" controls width="640" height="360"></video> */}
+              {/* <video className='kyky' ref={(ref) => setVideoRef(ref)} autoPlay /> */}
+              {frame ? (
+                  <img
+                  src={frame}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover'
+                  }}
+                  />
+                      ):
+                      <div className="loader"></div> 
+                      }
+                    
                 </div>
                 <div className="thin-div">
                 {mapDivsByDroneData()}

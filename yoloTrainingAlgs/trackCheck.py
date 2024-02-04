@@ -4,6 +4,11 @@ import numpy as np
 from ultralytics import YOLO
 import os
 from mongoUpdate import MongoUpdateFile
+import json
+from termcolor import colored
+import base64
+from flask import Flask, render_template, request
+
 
 class DroneTracker:
     
@@ -113,14 +118,15 @@ class DroneTracker:
     
     
     
-    def track_video(self):
+    def track_video(self,socket):
         while self.cap.isOpened():
             width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH) + 0.5)
             height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT) + 0.5)
             local_size = (width, height)
+            print(local_size)
             success, frame = self.cap.read()
             frame_rate = self.cap.get(cv2.CAP_PROP_FPS)
-            if success:
+            if success :
                 results = self.model.track(frame, persist=True)
                 boxes = results[0].boxes.xywh.cpu()
                 track_ids = results[0].boxes.id.int().cpu().tolist()
@@ -128,6 +134,19 @@ class DroneTracker:
                 conf_levels = results[0].boxes.conf.cpu().tolist() if hasattr(results[0].boxes, 'conf') else []
                 annotated_frame = frame.copy()
                 self.track_drones(boxes,track_ids,conf_levels,annotated_frame)
+                # frame_array = np.array(annotated_frame)
+                # frame_list = frame_array.tolist()
+                # # Serialize the Python list to JSON and emit it
+                # print(colored(json.dumps(frame_list), 'green'))
+                # print(colored('', 'white'))
+                # print(Fore.RED +json.dumps(frame_list)+Fore.WHITE)
+                _, buffer = cv2.imencode('.jpg', annotated_frame)
+                frame_base64 = base64.b64encode(buffer.tobytes()).decode('utf-8')
+                # print(colored(frame_base64), 'green')
+                # print(colored('', 'white'))
+                socket.emit('video_chunk', frame_base64)
+                # socket.on('disconnect')
+                # socket.emit('frame', json.dumps(frame_list))
                 # self.saveCroppedImage(frame,boxes,self.video_name,counter,confLevel)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break

@@ -10,6 +10,7 @@ import axios from "axios";
 import ControllerBuild from './components/ControllerBuild'
 import PrivetRout from './components/PrivetRout';
 import ConnectToServer from './components/ConnectToServer'
+import TestSocketIo from './components/TestSocketIo';
 function App() {
   const [user,setUser]=useState(null);
   
@@ -23,6 +24,7 @@ function App() {
         <Route path="/VideoPlay" element={ <VideoLoadScreen/>}/>
         <Route path="/connectToServer" element={ <ConnectToServer/>}/>
         <Route path="/arduinoController" element={ <ControllerBuild/>}/>
+        <Route path="/ioSocket" element={ <TestSocketIo/>}/>
       </Routes>
       </Router>
     </div>

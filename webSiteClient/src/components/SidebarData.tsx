@@ -34,5 +34,10 @@ export const SidebarData=[
         icon:<SiArduino/>,
         link:"/connectToServer",
     }
+    ,{
+        title:"Socket Test",
+        icon:<BiSolidCar/>,
+        link:"/ioSocket",
+    }
 ]
 
