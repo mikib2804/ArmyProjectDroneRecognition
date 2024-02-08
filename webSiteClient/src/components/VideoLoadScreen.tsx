@@ -16,16 +16,20 @@ function VideoLoadScreen() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const currentBlobUrl = useRef<string | null>(null);
   const [frame,setframe]=useState('');
-  // const [videoRef, setVideoRef] = useState<HTMLVideoElement | null>(null);
   const socket=io("http://localhost:5000");
+  // const [videoRef, setVideoRef] = useState<HTMLVideoElement | null>(null);
+  // const socket=io("http://localhost:5000");
   const navigate=useNavigate();
   const refreshPage = (nav: string)=>{
     navigate(nav);
     }
 
-    useEffect( () =>{async function start() {
+    useEffect( () =>{
+      async function start() 
+      {
+        // ,{autoConnect: false, reconnection: true, forceNew: false}
       const encodedFileName = encodeURIComponent('video (1080p).mp4');
-      const socket=io("http://localhost:5000");
+      
       const message={data: {
               file: {encodedFileName},
               id: "65bf488772af4d8dde4714ab"
@@ -36,33 +40,44 @@ function VideoLoadScreen() {
           console.log(newmessage);
       });
       socket.on('video_chunk', (data) => 
-      {
-          // console.log(data);
-          setframe( "data:image/jpeg;base64," +data);
+      {     
+        console.log('getting data');
+        setframe("data:image/jpeg;base64," + data);
       });
-      
+      // if(window.location.href!=='http://localhost:5173/VideoPlay'){
+      //     console.log(window.location.href);
+      //     socket.emit('disconnectclient', 'stopFunction');
+      //     // socket.off('client_video_message');
+      //     socket.disconnect();
+      //     // socket.disconnect();
+      //   }
       return () => {
-       
-       
-        
-        // socket.off()
-        if(window.location.href!=='/VideoPlay'){
-          socket.on("disconnect", () => {
-            console.log("Disconnected from server");
-            // No need to call anything here, as the server-side function will be triggered
-        });
-          // const stopMessage='stopTrack';
-          // socket.emit('client_video_final', stopMessage);
-          socket.off('message_from_server');
-          socket.disconnect();
-        }
-
+        // if(window.location.href!=='http://localhost:5173/VideoPlay'){
+        //   console.log(window.location.href);
+        //   socket.emit('disconnectclient', 'stopFunction');
+        //   // socket.off('client_video_message');
+        //   socket.disconnect();
+        //   // socket.disconnect();
+        // }
+        console.log('in return');
+        socket.disconnect();
       };
       }
       start();
 
     }, []);
 
+const handleDisconnect=()=>{
+    console.log('disconnectclient');
+    socket.emit('disconnectclient', 'stopFunction');
+    //socket.disconnect();
+    //setTimeout(() => {
+    //  console.log('page refreshed')
+      refreshPage('/main');
+    //}, 1000);
+   
+    //socket.disconnect(); // Disconnect the socket
+}
 
 // console.log(backehandData);
 const mapDivsByDroneData = () => {
@@ -123,7 +138,7 @@ const mapDivsByDroneData = () => {
                 </div>
                 
               </div>
-              <div className='returnBtn' onClick={()=>refreshPage('/main')}> <AiFillHome/></div>
+              <div className='returnBtn' onClick={()=>handleDisconnect()}> <AiFillHome/></div>
                 <Ownership/>
             
         </div>

@@ -84,7 +84,7 @@ class DroneDetection:
         cap = cv2.VideoCapture(self.global_video_path)
         # Loop through the video frames
         counter=0
-        while cap.isOpened():
+        while cap.isOpened() :
             # Read a frame from the video
             width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) + 0.5)
             height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) + 0.5)

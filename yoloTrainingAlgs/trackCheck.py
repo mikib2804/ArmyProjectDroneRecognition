@@ -1,6 +1,7 @@
 from collections import defaultdict
 import cv2
 import numpy as np
+import socketio
 from ultralytics import YOLO
 import os
 from mongoUpdate import MongoUpdateFile
@@ -12,7 +13,7 @@ from flask import Flask, render_template, request
 
 class DroneTracker:
     
-    def __init__(self,video_path,video_name,fileId):
+    def __init__(self,parentObj,video_path,video_name,fileId):
         self.model_path = os.path.join('runs', 'detect', 'train', 'weights', 'best.pt')
         self.model=YOLO(self.model_path)
         self.fileId=fileId
@@ -20,6 +21,8 @@ class DroneTracker:
         self.track_history = defaultdict(lambda: [])
         self.class_names = []
         self.video_name=video_name
+        # self.running_flag=True
+        self.parentObj=parentObj
         self.amount_detected = 0
         self.speed = 0
         self.frames=[]
@@ -116,17 +119,25 @@ class DroneTracker:
         self.frames.clear()
         video.release()
     
-    
-    
+
+    # def stopyoloDetection(self,message):
+    #     print('the message',message)
+    #     if(message=='stopFunction'):
+    #         print('in stop funtion')
+    #         self.running_flag=False
+    #         modified_message='STOP MESSGAE'
+            
+    #         # socket.emit('disconnect', modified_message)
+        
     def track_video(self,socket):
-        while self.cap.isOpened():
+        while self.cap.isOpened() :
             width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH) + 0.5)
             height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT) + 0.5)
             local_size = (width, height)
             print(local_size)
             success, frame = self.cap.read()
             frame_rate = self.cap.get(cv2.CAP_PROP_FPS)
-            if success :
+            if success and self.parentObj.running_flag:
                 results = self.model.track(frame, persist=True)
                 boxes = results[0].boxes.xywh.cpu()
                 track_ids = results[0].boxes.id.int().cpu().tolist()
@@ -144,8 +155,11 @@ class DroneTracker:
                 frame_base64 = base64.b64encode(buffer.tobytes()).decode('utf-8')
                 # print(colored(frame_base64), 'green')
                 # print(colored('', 'white'))
+                # running_flag=self.handle_disconnect(running_flag)
+                # socket.on_event('disconnectclient', self.stopyoloDetection)
                 socket.emit('video_chunk', frame_base64)
-                # socket.on('disconnect')
+                # temp=socket.on('disconnect')
+                # print("temp",temp)
                 # socket.emit('frame', json.dumps(frame_list))
                 # self.saveCroppedImage(frame,boxes,self.video_name,counter,confLevel)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
