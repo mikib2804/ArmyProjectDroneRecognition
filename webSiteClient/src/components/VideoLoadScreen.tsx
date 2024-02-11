@@ -41,7 +41,7 @@ function VideoLoadScreen() {
       });
       socket.on('video_chunk', (data) => 
       {     
-        console.log('getting data');
+        // console.log('getting data');
         setframe("data:image/jpeg;base64," + data);
       });
       // if(window.location.href!=='http://localhost:5173/VideoPlay'){

@@ -17,6 +17,7 @@ class DroneTracker:
         self.model_path = os.path.join('runs', 'detect', 'train', 'weights', 'best.pt')
         self.model=YOLO(self.model_path)
         self.fileId=fileId
+        self.path_Video=video_path
         self.cap = cv2.VideoCapture(video_path)
         self.track_history = defaultdict(lambda: [])
         self.class_names = []
@@ -119,23 +120,27 @@ class DroneTracker:
         self.frames.clear()
         video.release()
     
-
-    # def stopyoloDetection(self,message):
-    #     print('the message',message)
-    #     if(message=='stopFunction'):
-    #         print('in stop funtion')
-    #         self.running_flag=False
-    #         modified_message='STOP MESSGAE'
-            
-    #         # socket.emit('disconnect', modified_message)
         
     def track_video(self,socket):
+        self.cap = cv2.VideoCapture(self.path_Video)
         while self.cap.isOpened() :
             width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH) + 0.5)
             height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT) + 0.5)
             local_size = (width, height)
             print(local_size)
             success, frame = self.cap.read()
+            if not success:
+                print("End of video stream or error occurred.")
+                self.cap.release()
+                cv2.destroyAllWindows()
+                self.newEditedVideo(self.video_name,local_size)
+                print('Amount of detected drones:', self.amount_detected)
+                self.cap = cv2.VideoCapture(self.path_Video)
+                width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH) + 0.5)
+                height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT) + 0.5)
+                local_size = (width, height)
+                success, frame = self.cap.read()
+                
             frame_rate = self.cap.get(cv2.CAP_PROP_FPS)
             if success and self.parentObj.running_flag:
                 results = self.model.track(frame, persist=True)
@@ -145,23 +150,9 @@ class DroneTracker:
                 conf_levels = results[0].boxes.conf.cpu().tolist() if hasattr(results[0].boxes, 'conf') else []
                 annotated_frame = frame.copy()
                 self.track_drones(boxes,track_ids,conf_levels,annotated_frame)
-                # frame_array = np.array(annotated_frame)
-                # frame_list = frame_array.tolist()
-                # # Serialize the Python list to JSON and emit it
-                # print(colored(json.dumps(frame_list), 'green'))
-                # print(colored('', 'white'))
-                # print(Fore.RED +json.dumps(frame_list)+Fore.WHITE)
                 _, buffer = cv2.imencode('.jpg', annotated_frame)
                 frame_base64 = base64.b64encode(buffer.tobytes()).decode('utf-8')
-                # print(colored(frame_base64), 'green')
-                # print(colored('', 'white'))
-                # running_flag=self.handle_disconnect(running_flag)
-                # socket.on_event('disconnectclient', self.stopyoloDetection)
                 socket.emit('video_chunk', frame_base64)
-                # temp=socket.on('disconnect')
-                # print("temp",temp)
-                # socket.emit('frame', json.dumps(frame_list))
-                # self.saveCroppedImage(frame,boxes,self.video_name,counter,confLevel)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
             else:

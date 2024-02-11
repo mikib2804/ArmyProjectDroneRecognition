@@ -60,6 +60,7 @@ class DroneServer:
             # self.socketio.start_background_task(self.openStreamUsingSocketIo(encoded_file_name,id_value))
             # receiveData = multiprocessing.Process(target=self.openStreamUsingSocketIo(encoded_file_name,id_value))
             # self.event.set()
+            self.running_flag = True
             print('after background task')
             process_thread = Thread(target=self.openStreamUsingSocketIo(encoded_file_name,id_value))
             process_thread.name = "process_thread"
