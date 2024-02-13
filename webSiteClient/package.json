@@ -20,6 +20,7 @@
     "react-leaflet": "^4.2.1",
     "react-loader-spinner": "^5.4.5",
     "react-router-dom": "^6.18.0",
+    "react-select": "^5.8.0",
     "react-sweet-progress": "^1.1.2",
     "react-use-websocket": "^3.0.0",
     "semantic-ui-react": "^2.1.4",

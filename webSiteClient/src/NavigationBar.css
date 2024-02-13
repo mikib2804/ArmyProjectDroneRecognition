@@ -43,6 +43,7 @@ url('https://fonts.googleapis.com/css2?family=Karantina&family=Young+Serif&displ
   border-bottom-left-radius: 10px;
   position: absolute;
   z-index: 1;
+  right: 0;
 }
 
 .AllBarData .LeftBarList{

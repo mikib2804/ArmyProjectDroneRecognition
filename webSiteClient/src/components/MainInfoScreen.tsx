@@ -16,11 +16,8 @@ import ControllerBuild from "./ControllerBuild";
 function mainInfoScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const API_URL = 'http://localhost:8000/zzz/clients';
-  const [fileURL, setFileURL] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [clicked,setclicked]=useState(false);
   const [search,setSearch]=useState('');
-  const [fileToUpload,setfileToUpload]=useState('');
   // const [vidId,setVidId]=useState('');
   const currentTimestamp = Date.now();
   
