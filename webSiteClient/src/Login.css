@@ -49,6 +49,8 @@ label {
     border: 1px solid #ccc;
     border-radius: 5px;
     font-size: 16px;
+    position: relative;
+    width: 100%;
 }
 .TextInfo[type="text"],
 .TextInfo[type="password"] {

@@ -44,21 +44,7 @@ function VideoLoadScreen() {
         // console.log('getting data');
         setframe("data:image/jpeg;base64," + data);
       });
-      // if(window.location.href!=='http://localhost:5173/VideoPlay'){
-      //     console.log(window.location.href);
-      //     socket.emit('disconnectclient', 'stopFunction');
-      //     // socket.off('client_video_message');
-      //     socket.disconnect();
-      //     // socket.disconnect();
-      //   }
       return () => {
-        // if(window.location.href!=='http://localhost:5173/VideoPlay'){
-        //   console.log(window.location.href);
-        //   socket.emit('disconnectclient', 'stopFunction');
-        //   // socket.off('client_video_message');
-        //   socket.disconnect();
-        //   // socket.disconnect();
-        // }
         console.log('in return');
         socket.disconnect();
       };

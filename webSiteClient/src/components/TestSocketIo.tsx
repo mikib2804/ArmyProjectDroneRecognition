@@ -1,4 +1,4 @@
-import React, { ChangeEvent, useRef, useState } from 'react';
+import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup,useMapEvents  } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Icon } from 'leaflet';
@@ -23,24 +23,35 @@ const customIcon = new Icon({
 function App() {
   const [userName, setUserName] = useState('');
   const [activeContent, setActiveContent] = useState(true);
+  const [button1Clicked, setButton1Clicked] = useState(false);
+  const [button2Clicked, setButton2Clicked] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const API_URL = 'http://localhost:8000/zzz/clients';
   const [selectedOptions, setSelectedOptions] = useState<Option[] | undefined>();;
   const [loading, setLoading] = useState(true);
+  const [optionList, setOptionList] = useState<Option[]>([]);
   const [backehandData,setbackehandData]=useState([{
     _id: '12345'
   }]);
-  const optionList: Option[] = [
-    { value: "Ramat David (Wing 1)", label: "Ramat David (Wing 1)" },
-    { value: "Palmaḥim (Wing 30)", label: "Palmaḥim (Wing 30)" },
-    { value: "Tel Nof (Wing 8)", label: "Tel Nof (Wing 8)" },
-    { value: "Hatzerim (Wing 4)", label: "Hatzerim (Wing 4)" },
-    { value: "Hatzerim (Wing 6)", label: "Hatzerim (Wing 6)" },
-    { value: "Nevatim (Wing 28)", label: "Nevatim (Wing 28)" },
-    { value: "Ramon (Wing 25)", label: "Ramon (Wing 25)" },
-    { value: "Ovda (Wing 10)", label: "Ovda (Wing 10)" }
-  ];
-  
+  useEffect(() => {
+    async function start() {
+        try {
+            const response = await fetch(`${API_URL}/baseData`, {
+                method: 'GET'
+            });
+            const data = await response.json();
+            console.log(data);
+            data.forEach((item: { value: string; label: string; }) => {
+                console.log(item);
+                setOptionList(optionList => [...optionList, { value: item.value, label: item.label }]);
+            });
+        } catch (error) {
+            console.log(error);
+        }
+    }
+    start();
+}, []);
+
   const [markers, setMarkers] = useState<Marker[]>([]);
   const handleClick = (e: any) => {
     const { lat, lng } = e.latlng;
@@ -109,6 +120,17 @@ function App() {
       }
     }
   };
+  const handleButton1Click = () => {
+    setActiveContent(true);
+    setButton1Clicked(true);
+    setButton2Clicked(false);
+  };
+
+  const handleButton2Click = () => {
+    setActiveContent(false);
+    setButton1Clicked(false);
+    setButton2Clicked(true);
+  };
   return (
     <>
     <div className='map-container' >
@@ -118,8 +140,8 @@ function App() {
     </div>
     <div className='cam-side-data'>
       <div className='buttonData'>
-        <button  className="add-cam-button" onClick={()=>setActiveContent(true)}><BsCloudUpload/></button>
-        <button  className="inspact-cam-button"onClick={()=>setActiveContent(false)}><GiCctvCamera /></button>
+        <button  className={`add-cam-button ${button1Clicked ? 'clicked' : ''}`} onClick={()=>handleButton1Click()}><BsCloudUpload/></button>
+        <button  className={`inspact-cam-button ${button2Clicked ? 'clicked' : ''}`}onClick={()=>handleButton2Click()}><GiCctvCamera /></button>
       </div>
       {activeContent === true && <div  className="content">
       <div className="info-group">
