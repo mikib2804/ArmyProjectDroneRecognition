@@ -1,0 +1,171 @@
+.leaflet-popup-content-wrapper{
+    padding: 1px;
+    text-align: left;
+    border-radius: 12px;
+    display: flex;
+    height: 200px;
+    width: 200px;
+    justify-content: center;
+    background-color: rgb(157, 176, 202);
+    justify-content: center;
+    
+}
+.leaflet-popup-tip{
+    width: 17px;
+    height: 17px;
+    padding: 1px;
+    margin: -10px auto 0;
+    pointer-events: auto;
+    -webkit-transform: rotate(45deg);
+    -moz-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+    background-color: rgb(157, 176, 202);
+}
+.file-button{
+    padding: 10px 20px;
+    background-color: #afbac8;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    width: 70%;
+}
+.fileLoad-form{
+    width: 100%;
+    height: 70%;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    /* flex-direction: column; */
+    }
+.fileLoad-group{
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    margin-bottom: 5px;
+}
+.main-Map-Screen{
+    display: flex;
+    width: 100%;
+    height: 90%;
+    z-index: 0;
+    position: fixed;
+
+}
+.top-Map-Screen-titel{
+    display: flex;
+    width: 100%;
+    height: 10%;
+}
+.map-display{
+    width: 100%;
+    height: 100%;
+}
+.map-container{
+    /* flex-direction: column; */
+    width: 100%;
+    height: 100%;
+}
+.cam-side-data{
+    width: 20%;
+    height: 80%;
+    z-index: 1;
+    position: fixed;
+    margin-right: 0;
+    border: solid rgb(94, 103, 117) 2px;
+    right: 0;
+    background-color: rgb(94, 103, 117);
+    border-radius: 8px;
+    margin-top: 2%;
+    background-color: rgb(67, 87, 117);
+    
+}
+.buttonData{
+    height: 8%;
+    width: 100%;
+    /* border: solid rgb(2, 89, 230)2px; */
+}
+.add-cam-button,.inspact-cam-button{
+    height: 100%;
+    width: 50%;
+    background-color: rgb(67, 87, 117);
+    border-color: transparent;
+    border-bottom:  1px solid  rgb(255, 255, 255);
+    border-radius: 8px;
+    color: rgb(255, 255, 255);
+    cursor: pointer;
+}
+.add-cam-button.clicked {
+    border: 1px solid rgb(255, 255, 255);
+    padding-top: 10px;
+  }
+.inspact-cam-button.clicked {
+    border: 1px solid rgb(255, 255, 255);
+    padding-top: 10px;
+}
+
+
+.content{
+    /* justify-content: center; */
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow-y: scroll;
+    height: 80%;
+}
+.dropdown-container{
+    width: 100%;
+    margin-bottom:3%;
+    color: black;
+}
+.info-group{
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    width: 80%;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 5%;
+    height: 17vh;
+    color: aliceblue;
+}
+.dateVid{
+    width: 90%;
+    margin-top:10px;
+    color: rgb(0, 0, 0);
+    border: 1px solid rgb(255, 255, 255);
+    background-color: rgb(207, 202, 202);
+    height: 10%;
+    border-radius: 8px;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    padding-left: 8px;
+    padding-right: 8px;
+    cursor: pointer;
+
+}
+.Cam-Info{
+    width: 100%;
+    display: flex;
+    height: 100%;
+    border-radius: 8px;
+}
+.serach-Cam{
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    width: 92%;
+    height: 12%;
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
+    color: white;
+}
