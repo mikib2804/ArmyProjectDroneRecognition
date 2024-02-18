@@ -8,6 +8,8 @@ const fileSchema = new Schema(
     fileType: { type: String, required: true },
     videoName: { type: String, required: true },
     pathF: { type: String, required: true },
+    base:{ type: String, required: true },
+    documentation: { type: String, required: true },
     fileSize:{ type: Number, required: true },
     date: { type: String, required: true },
     ready:{ type: Boolean, required: true },

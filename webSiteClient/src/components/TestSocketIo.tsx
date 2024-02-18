@@ -7,28 +7,41 @@ import axios from 'axios';
 import { BsCloudUpload } from 'react-icons/bs';
 import { GiCctvCamera } from 'react-icons/gi';
 import Select from "react-select";
+import { CiCircleCheck } from 'react-icons/ci';
+import { MdEdit } from 'react-icons/md';
+import { FaTrashCan } from 'react-icons/fa6';
 interface Marker {
   lat: number;
   lng: number;
 }
+interface Position {
+  x: number;
+  y: number;
+  z: number;
+}
 interface Option {
   value: string;
   label: string;
+  x: number;
+  y: number;
+  z: number;
 }
 const customIcon = new Icon({
   iconUrl: 'src/components/images/pointerMap.png',
   iconSize: [50, 50],
   iconAnchor: [15, 30], // Center of the icon bottom edge
 });
-function App() {
-  const [userName, setUserName] = useState('');
+function TestSocketIo() {
+  const [documentation, setDocumentation] = useState('');
   const [activeContent, setActiveContent] = useState(true);
-  const [button1Clicked, setButton1Clicked] = useState(false);
+  const [button1Clicked, setButton1Clicked] = useState(true);
   const [button2Clicked, setButton2Clicked] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const API_URL = 'http://localhost:8000/zzz/clients';
-  const [selectedOptions, setSelectedOptions] = useState<Option[] | undefined>();;
+  const [selectedOption, setSelectedOption] = useState<Option| undefined>();
+  const [selectedPosition, setSelectedPosition] = useState<Position| undefined>();
   const [loading, setLoading] = useState(true);
+  const [positoionList, setPositoionList] = useState<Option[]>([]);
   const [optionList, setOptionList] = useState<Option[]>([]);
   const [backehandData,setbackehandData]=useState([{
     _id: '12345'
@@ -41,9 +54,9 @@ function App() {
             });
             const data = await response.json();
             console.log(data);
-            data.forEach((item: { value: string; label: string; }) => {
+            data.forEach((item: { value: string; label: string; z: number;x: number;y: number }) => {
                 console.log(item);
-                setOptionList(optionList => [...optionList, { value: item.value, label: item.label }]);
+                setOptionList(optionList => [...optionList, { value: item.value, label: item.label,z:item.z,x:item.x,y:item.y }]);
             });
         } catch (error) {
             console.log(error);
@@ -71,9 +84,10 @@ function App() {
       fileInputRef.current.click(); // Trigger the file input click event
     }
   };
-  const handleSelect=(data:Option[])=> {
-    setSelectedOptions(data);
+  const handleSelect=(data: Option | any)=> {
+    setSelectedOption(data);
   }
+
   const handleFileChange =async  (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files && event.target.files[0];
     if (file) {
@@ -87,6 +101,12 @@ function App() {
       }
       formData.append('message', userName);
       formData.append('file', file);
+      if(selectedOption){
+        formData.append('baseName', selectedOption.value);
+      }
+      if(documentation){
+        formData.append('cam_documentation', documentation);
+      }
       try {
         const response = await axios.post(`${API_URL}/upload`, formData, {
           headers: {
@@ -101,19 +121,6 @@ function App() {
               { date:response.data.fielMy.date,ready: response.data.fielMy.ready,_id:response.data.fielMy._id,pathF:response.data.fielMy.pathF,videoName:response.data.fielMy.videoName} // Adding a new item with the nextId and provided name
           ]);
           }
-          const encodedFileName = encodeURIComponent(file.name);
-          console.log('kykyyyyy',response.data.fielMy._id);
-          const res = await axios.get(`http://127.0.0.1:5000/api/data/?file=${encodedFileName}&id=${response.data.fielMy._id}`);
-          // const userFound=backehandData.find(el => el._id ===response.data.fielMy._id);
-          setbackehandData(prevData => prevData.map(item => {
-            if (item._id === response.data.fielMy._id) {
-              return { ...item, ready: true };
-            }
-            return item;
-          }));
-          setLoading(false);
-          // window.location.reload();
-          console.log(res);
         }
       } catch (error) {
         console.error('Error uploading file:', error);
@@ -125,12 +132,55 @@ function App() {
     setButton1Clicked(true);
     setButton2Clicked(false);
   };
-
-  const handleButton2Click = () => {
+  const showCamOnMap=async (baseName:string)=>{
+    const response = await axios.get(`${API_URL}/mapZindex?message=${encodeURIComponent(baseName)}`);
+    const data = response.data; // Assuming the response contains JSON data
+    const  positions:Position= {
+      x: 32.671,
+      y: 35.1942,
+      z: 13
+    }
+    // setSelectedPosition(positions);
+    
+  }
+  console.log(selectedPosition);
+  const DisplayCams=()=>{
+    return (
+      <>
+        {backehandData.map((gett: any, index: number) => (
+            <div key={index} onClick={()=>{showCamOnMap(gett.base)}} className="dateVid" >
+              
+              {gett.date}
+              <CiCircleCheck />
+              <MdEdit/>
+              <FaTrashCan />
+          </div>
+        ))}
+      </>
+    );
+  };
+  const handleButton2Click = async () => {
+    let userName ='';
+    const storedData = localStorage.getItem('name');
+    const id= localStorage.getItem('id');
+    if(storedData){
+      const userData = JSON.parse(storedData);
+      userName = userData.userName;
+    }
+    // const userFound=backehandData.find(el => el._id ===response.data.fielMy._id);
+    const response = await axios.get(`${API_URL}/allFiles?message=${encodeURIComponent(userName)}`);
+    const data = response.data; // Assuming the response contains JSON data
+    console.log(data);
+    
+    setbackehandData(data);
+    DisplayCams();
     setActiveContent(false);
     setButton1Clicked(false);
     setButton2Clicked(true);
   };
+
+
+  
   return (
     <>
     <div className='map-container' >
@@ -150,22 +200,22 @@ function App() {
           <Select
             options={optionList}
             placeholder="Select Base"
-            value={selectedOptions}
+            value={selectedOption}
             onChange={handleSelect}
             isSearchable={true}
-            isMulti
+            isMulti={false}
           />
         </div>
       </div>
       <div className="info-group">
           <label htmlFor="username">Add Reason:</label>
           <input className='TextInfo' type="text" id="username" name="username" required
-            value={userName}
-            onChange={(e) => setUserName(e.target.value)}/>
+            value={documentation}
+            onChange={(e) => setDocumentation(e.target.value)}/>
       </div>
       <div className="info-group">
       <label htmlFor="username">Camera Path/Port:</label>
-        <button  className="file-button" onClick={handleButtonClick}><BsCloudUpload/>
+        <button  disabled={!documentation||!selectedOption} className="file-button" onClick={handleButtonClick}><BsCloudUpload/>
             <input
                 name="file"
                 type="file"
@@ -177,7 +227,15 @@ function App() {
         </div>
     </div>}
       {activeContent === false && <div id="content2" className="content">
-        <p>This is content 2.</p>
+      <p style={{ color: "white" }}>Camera Display Bar.</p>
+        <div className="serach-Cam">
+          <label htmlFor="username">Search For camera:</label>
+          <input className='Cam-Info' placeholder="Enter Base here" type="text" id="username" name="username" required
+          
+            value={documentation}
+            onChange={(e) => setDocumentation(e.target.value)}/>
+          </div>
+        {DisplayCams()}
     </div>}
     </div>
     <div className='main-Map-Screen'>
@@ -186,8 +244,8 @@ function App() {
         <TileLayer
           url="http://localhost:8000/zzz/clients/mapData/{z}/{x}/{y}.png" // Adjust the URL to match your server endpoint
         />
-      {markers.map((marker, index) => (
-          <Marker key={index} position={[marker.lat, marker.lng]} icon={customIcon}>
+      {optionList.map((marker, index) => (
+          <Marker key={index} position={[marker.x, marker.y]} icon={customIcon}>
             <Popup >Camera {index + 1} configuration
             <form className="fileLoad-form">
                   <div className="fileLoad-group">
@@ -221,4 +279,4 @@ function App() {
   
 }
 
-export default App;
+export default TestSocketIo;

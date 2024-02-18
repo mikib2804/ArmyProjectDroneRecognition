@@ -14,6 +14,8 @@ const convertTime=()=>{
 }
 
 export const fileToUpload = async (req: Request, res: Response) => {
+  console.log(req.body.baseName);
+  console.log(req.body.cam_documentation);
   const userGot = await ClientModel.find({ userName: req.body.message });
   console.log(`the id of the logged user is ${userGot[0]._id}`);
   console.log(req.file);
@@ -27,6 +29,8 @@ export const fileToUpload = async (req: Request, res: Response) => {
       const fileType = req.file.mimetype;
       const fileSize = req.file.size;
       const videoName = req.file.originalname;
+      const base= req.body.baseName;
+      const documentation=req.body.cam_documentation;
       const pathF = req.file.path;
       const ready=false;
       const date = convertTime();
@@ -43,9 +47,12 @@ export const fileToUpload = async (req: Request, res: Response) => {
           fileType,
           videoName,
           pathF,
+          base,
+          documentation,
           fileSize,
           date,
           ready,
+          
         });try {
           await newFile.save().then(e => {
               return ClientModel.findById(userId);
