@@ -58,6 +58,24 @@ function TestSocketIo() {
                 console.log(item);
                 setOptionList(optionList => [...optionList, { value: item.value, label: item.label,z:item.z,x:item.x,y:item.y }]);
             });
+            const storedData = localStorage.getItem('name');
+            var userName='';
+            if(storedData){
+              const userData = JSON.parse(storedData);
+              userName = userData.userName;
+            }
+            const csmRes = await fetch(`${API_URL}/allFiles?message=${encodeURIComponent(userName)}`, {
+              method: 'GET'
+            })
+            const csmData = await csmRes.json();
+            csmData.forEach((item:any) => {
+              data.forEach((base:{ value: string; label: string; z: number;x: number;y: number }) => {
+                if(item.base===base.value){
+                  setPositoionList(positoionList => [...positoionList, { value: base.value, label: base.label,z:base.z,x:base.x,y:base.y }]);
+                }
+              });
+          });
+          
         } catch (error) {
             console.log(error);
         }
@@ -116,6 +134,9 @@ function TestSocketIo() {
         if(response){
           if(response.status===200){
             const userId=response.data.fielMy._id;
+            if(selectedOption){
+              setPositoionList(positoionList => [...positoionList, { value: selectedOption.value, label: selectedOption.label,z:selectedOption.z,x:selectedOption.x,y:selectedOption.y }]);
+            }
             setbackehandData(prevData => [
               ...prevData,
               { date:response.data.fielMy.date,ready: response.data.fielMy.ready,_id:response.data.fielMy._id,pathF:response.data.fielMy.pathF,videoName:response.data.fielMy.videoName} // Adding a new item with the nextId and provided name
@@ -244,7 +265,7 @@ function TestSocketIo() {
         <TileLayer
           url="http://localhost:8000/zzz/clients/mapData/{z}/{x}/{y}.png" // Adjust the URL to match your server endpoint
         />
-      {optionList.map((marker, index) => (
+      {positoionList.map((marker, index) => (
           <Marker key={index} position={[marker.x, marker.y]} icon={customIcon}>
             <Popup >Camera {index + 1} configuration
             <form className="fileLoad-form">
