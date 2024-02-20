@@ -3,12 +3,20 @@
     text-align: left;
     border-radius: 12px;
     display: flex;
-    height: 200px;
-    width: 200px;
+    height: 400px;
+    width: 500px;
     justify-content: center;
     background-color: rgb(157, 176, 202);
     justify-content: center;
     
+}
+.leaflet-popup-content{
+    width: 100% !important;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
 }
 .leaflet-popup-tip{
     width: 17px;
@@ -60,6 +68,35 @@
     display: flex;
     width: 100%;
     height: 10%;
+}
+.Bamza_108_icon{
+    margin-left: 10px;
+    height: 70px;
+    width:75px ;
+}
+.IAF_icon{
+    margin-left: 10px;
+    height: 70px;
+    width:82px ;
+}
+.map-text-title{
+    margin-left: 23%;
+    color: white;
+}
+.map-image-container{
+    height: 100%;
+    width: 20%;
+    flex-direction: row;
+    display: flex;
+    z-index: 0;
+}
+.map-text-container{
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    /* justify-content: center; */
+    align-items: center;
+    display: flex;
 }
 .map-display{
     width: 100%;

@@ -87,7 +87,7 @@
   bottom: 0;
 }
 .textContant{
-  color: white;
+  color: rgb(67, 87, 117);
 }
 ::-webkit-scrollbar {
     width: 10px;
@@ -174,4 +174,13 @@
   width: 100%;
   height: 100%;
 
+}
+.returnButton{
+  margin-top: 5px;
+  border-radius: 8px;
+  width: 20%;
+  height: 10%;
+  background-color: #afbac8;
+  cursor: pointer;
+  color: white;
 }

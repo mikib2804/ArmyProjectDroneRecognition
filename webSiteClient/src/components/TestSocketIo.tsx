@@ -1,7 +1,7 @@
 import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup,useMapEvents  } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup,useMapEvents, useMap  } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Icon } from 'leaflet';
+import { Icon, latLng } from 'leaflet';
 import 'C:/misha/reactNodeJsWorks/ArmyProjectDroneRecognition/webSiteClient/src/mapStyle.css'
 import axios from 'axios';
 import { BsCloudUpload } from 'react-icons/bs';
@@ -9,7 +9,12 @@ import { GiCctvCamera } from 'react-icons/gi';
 import Select from "react-select";
 import { CiCircleCheck } from 'react-icons/ci';
 import { MdEdit } from 'react-icons/md';
-import { FaTrashCan } from 'react-icons/fa6';
+import { FaMapLocationDot, FaTrashCan } from 'react-icons/fa6';
+import RenderBaseZoom from './RenderMap';
+import Ownership from './Ownership';
+import StreamVideoDiv from './StreamVideoDiv';
+import { io,Socket } from 'socket.io-client';
+
 interface Marker {
   lat: number;
   lng: number;
@@ -17,7 +22,6 @@ interface Marker {
 interface Position {
   x: number;
   y: number;
-  z: number;
 }
 interface Option {
   value: string;
@@ -36,11 +40,14 @@ function TestSocketIo() {
   const [activeContent, setActiveContent] = useState(true);
   const [button1Clicked, setButton1Clicked] = useState(true);
   const [button2Clicked, setButton2Clicked] = useState(false);
+  const [colosed,setclosed]=useState(false);
+  const [popupOpen, setPopupOpen] = useState<boolean>(false);
+  const [index,setIndex]=useState<Position>();
+  const [zoom,setZoom]=useState<number>();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const API_URL = 'http://localhost:8000/zzz/clients';
+  const socket=io("http://localhost:5000");
   const [selectedOption, setSelectedOption] = useState<Option| undefined>();
-  const [selectedPosition, setSelectedPosition] = useState<Position| undefined>();
-  const [loading, setLoading] = useState(true);
   const [positoionList, setPositoionList] = useState<Option[]>([]);
   const [optionList, setOptionList] = useState<Option[]>([]);
   const [backehandData,setbackehandData]=useState([{
@@ -53,9 +60,7 @@ function TestSocketIo() {
                 method: 'GET'
             });
             const data = await response.json();
-            console.log(data);
             data.forEach((item: { value: string; label: string; z: number;x: number;y: number }) => {
-                console.log(item);
                 setOptionList(optionList => [...optionList, { value: item.value, label: item.label,z:item.z,x:item.x,y:item.y }]);
             });
             const storedData = localStorage.getItem('name');
@@ -99,7 +104,7 @@ function TestSocketIo() {
   const handleButtonClick = () => {
     
     if (fileInputRef.current) {
-      fileInputRef.current.click(); // Trigger the file input click event
+      fileInputRef.current.click();
     }
   };
   const handleSelect=(data: Option | any)=> {
@@ -109,7 +114,6 @@ function TestSocketIo() {
   const handleFileChange =async  (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files && event.target.files[0];
     if (file) {
-      console.log(file.name);
       let userName ='';
       const formData = new FormData();
       const storedData = localStorage.getItem('name');
@@ -149,22 +153,29 @@ function TestSocketIo() {
     }
   };
   const handleButton1Click = () => {
+    const  placePosition:Position= {
+      x: 31.5,
+      y: 35,
+    }
+
+    setIndex(placePosition);
+    setZoom(8);
     setActiveContent(true);
     setButton1Clicked(true);
     setButton2Clicked(false);
   };
   const showCamOnMap=async (baseName:string)=>{
     const response = await axios.get(`${API_URL}/mapZindex?message=${encodeURIComponent(baseName)}`);
-    const data = response.data; // Assuming the response contains JSON data
-    const  positions:Position= {
-      x: 32.671,
-      y: 35.1942,
-      z: 13
+    const data = response.data; 
+    const  placePosition:Position= {
+      x: response.data[0].x,
+      y: response.data[0].y,
     }
-    // setSelectedPosition(positions);
-    
+    setIndex(placePosition);
+    setZoom(14);
+    console.log(placePosition);   
   }
-  console.log(selectedPosition);
+    
   const DisplayCams=()=>{
     return (
       <>
@@ -188,11 +199,8 @@ function TestSocketIo() {
       const userData = JSON.parse(storedData);
       userName = userData.userName;
     }
-    // const userFound=backehandData.find(el => el._id ===response.data.fielMy._id);
     const response = await axios.get(`${API_URL}/allFiles?message=${encodeURIComponent(userName)}`);
-    const data = response.data; // Assuming the response contains JSON data
-    console.log(data);
-    
+    const data = response.data;
     setbackehandData(data);
     DisplayCams();
     setActiveContent(false);
@@ -200,14 +208,25 @@ function TestSocketIo() {
     setButton2Clicked(true);
   };
 
-
-  
+  const handleDisconnect=()=>{
+    console.log('disconnectclient');
+    socket.emit('disconnectclient', 'stopFunction');
+    }
+    const handleMarkerClick = () => {
+      console.log('hello');
+    };
   return (
     <>
     <div className='map-container' >
     <div className='top-Map-Screen-titel'>
-      <img src="src/components/images/Bamza_108.png" alt="Italian Trulli"/>
-      <img src="src/components/images/IAF.png" alt="Italian Trulli"/>
+      <div className='map-image-container'>
+        <img className='Bamza_108_icon' src="src/components/images/Bamza_108.png" alt="Bamza_108_icon"/>
+        <img className='IAF_icon' src="src/components/images/IAF.png" alt="IAF_icon"/>
+      </div>
+      <div className='map-text-container'>
+        <h1 className='map-text-title'>108 Drone Detection Project</h1>
+      </div>
+      
     </div>
     <div className='cam-side-data'>
       <div className='buttonData'>
@@ -260,40 +279,29 @@ function TestSocketIo() {
     </div>}
     </div>
     <div className='main-Map-Screen'>
-      {/* style={{ height: '100%', width: '100%' }} */}
-      <MapContainer  className ='map-display'center={[31.5, 35]} zoom={8} maxZoom={17} minZoom={7} >
+    
+      <MapContainer  className ='map-display'center={[31.5, 35]} zoom={8} maxZoom={17} minZoom={7} attributionControl={false} >
         <TileLayer
           url="http://localhost:8000/zzz/clients/mapData/{z}/{x}/{y}.png" // Adjust the URL to match your server endpoint
-        />
+        />    
+         {/* placing zoom on the map and makeing that the map state is saved when clicking on the map container  */}
+        <RenderBaseZoom LatLng={latLng( index?index.x?index.x:31.5:31.5,index?index.y?index.y:35:35)} zoom={zoom?zoom:8} setZoom={setZoom} setIndex={setIndex}/>
+        
       {positoionList.map((marker, index) => (
-          <Marker key={index} position={[marker.x, marker.y]} icon={customIcon}>
-            <Popup >Camera {index + 1} configuration
-            <form className="fileLoad-form">
-                  <div className="fileLoad-group">
-                      <label htmlFor="username">Camera Path/Port:</label>
-                      {/* <input className='TextInfo' type="text" id="username" name="username" required
-                      value={userName}
-                      onChange={(e) => setUserName(e.target.value)}/> */}
-                      <button  className="file-button" onClick={handleButtonClick}><BsCloudUpload/>
-                        <input
-                                name="file"
-                                type="file"
-                                onChange={handleFileChange}
-                                ref={fileInputRef}
-                                style={{ display: 'none' }} // Hide the default file input
-                            />
-                      </button>
-                  </div>
-                  
-              </form>
+          <Marker key={index} position={[marker.x, marker.y]} icon={customIcon} >
+            <Popup closeOnClick={true} className="fullscreen-popup">Camera {index + 1} configuration
+              <StreamVideoDiv socket={socket} startEffect={closed} />
+              <button className='returnButton' onClick={()=>setclosed(true)}><FaMapLocationDot /></button>
             </Popup>
           </Marker>
         ))}
         <MapClickHandler />
+        
       </MapContainer>
+      
     </div>
     </div>
-    
+    <Ownership/>
     
     </>
   );
