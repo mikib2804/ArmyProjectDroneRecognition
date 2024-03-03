@@ -159,3 +159,13 @@ export const fileToUpload = async (req: Request, res: Response) => {
     // console.log(`user File Data ${dataFound}`);
     return res.status(200).send(dataFound);
   }
+
+  export const removeFileFromMongo = async (req: Request, res: Response) => {
+    console.log(req.params.fileId);
+    const result = await FileModel.deleteOne({ _id: req.params.fileId});
+    if (result.deletedCount === 1) {
+      res.status(200).json({ message: 'Item deleted successfully' });
+    } else {
+      res.status(404).json({ message: 'Item not found' });
+    }
+  }
