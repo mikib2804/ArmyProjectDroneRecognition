@@ -1,79 +1,98 @@
-import React, { useState } from 'react'
-import "../Login.css"
-import {AiOutlineUserAdd} from 'react-icons/ai'
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import React, { useState } from "react";
+import "../Login.css";
+import { AiOutlineUserAdd } from "react-icons/ai";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import { Dispatch, SetStateAction } from "react";
-import Ownership from './Ownership'
+import Ownership from "./Ownership";
 // interface IProps {
 //     user:any;
 //     setUser?: Dispatch<SetStateAction<any>>;
 //   }
 function Login() {
-    const navigate=useNavigate();
-    const API_URL = 'http://localhost:8000/zzz/clients/isIn';
-    const [userName, setUserName] = useState('');
-    const [password, setPassword] = useState('');
-    const [loading, setLoading] = useState(false);
-    const refreshPage = (nav: string)=>{
-      navigate(nav);
-      }
-    const checkUser = () => { 
-        const myNewUser = { password,userName};
-        console.log("my user: "+JSON.stringify(myNewUser));
-        // setUser(myNewUser);
-        setLoading(true);
-        axios.post(API_URL, myNewUser)
-            .then(response => {
-                console.log("Response:", response.data);
-                if(response.data==='foundUser'){
-                    localStorage.removeItem("name");
-                    localStorage.setItem("name", JSON.stringify(myNewUser));
-                    refreshPage('/main')
-                    return true;
-                }
-                else{
-                    alert('user or password arent correct')
-                    return false; 
-                }
-               
-            })
-            .catch(error => {
-                console.error("Error:", error.response?.data);
-                return false;
-            })
-            .finally(() => {
-                setLoading(false);
-            });
-    };
+  const navigate = useNavigate();
+  const API_URL = "http://localhost:8000/zzz/clients/isIn";
+  const [userName, setUserName] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const refreshPage = (nav: string) => {
+    navigate(nav);
+  };
+  const checkUser = () => {
+    const myNewUser = { password, userName };
+    console.log("my user: " + JSON.stringify(myNewUser));
+    // setUser(myNewUser);
+    setLoading(true);
+    axios
+      .post(API_URL, myNewUser)
+      .then((response) => {
+        console.log("Response:", response.data);
+        if (response.data === "foundUser") {
+          localStorage.removeItem("name");
+          localStorage.setItem("name", JSON.stringify(myNewUser));
+          refreshPage("/main");
+          return true;
+        } else {
+          alert("user or password arent correct");
+          return false;
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error.response?.data);
+        return false;
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
 
   return (
     <>
-    <div className='AllLog'>
+      <div className="AllLog">
         <div className="login-container">
-            <h2>Login</h2>
-            <form className="login-form">
-                <div className="form-group">
-                    <label htmlFor="username">Username:</label>
-                    <input className='TextInfo' type="text" id="username" name="username" required
-                     value={userName}
-                     onChange={(e) => setUserName(e.target.value)}/>
-                </div>
-                <div className="form-group">
-                    <label htmlFor="password">Password:</label>
-                    <input className='TextInfo'  type="password" id="password" name="password" required
-                     value={password}
-                     onChange={(e) => setPassword(e.target.value)}/>
-                </div>
-                <button className='submitBtn' type="button" onClick={()=>checkUser()}>
-                    Login</button>
-                < AiOutlineUserAdd className="regIcon" onClick={()=>refreshPage('/reg')}/>
-            </form>
+          <h2>Login</h2>
+          <form className="login-form">
+            <div className="form-group">
+              <label htmlFor="username">Username:</label>
+              <input
+                className="TextInfo"
+                type="text"
+                id="username"
+                name="username"
+                required
+                value={userName}
+                onChange={(e) => setUserName(e.target.value)}
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="password">Password:</label>
+              <input
+                className="TextInfo"
+                type="password"
+                id="password"
+                name="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            <button
+              className="submitBtn"
+              type="button"
+              onClick={() => checkUser()}
+            >
+              Login
+            </button>
+            <AiOutlineUserAdd
+              className="regIcon"
+              onClick={() => refreshPage("/reg")}
+            />
+          </form>
         </div>
-    </div>
-    <Ownership/>
+      </div>
+      <Ownership />
     </>
-  )
+  );
 }
 
-export default Login
+export default Login;
