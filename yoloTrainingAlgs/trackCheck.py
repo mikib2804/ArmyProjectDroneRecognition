@@ -152,7 +152,8 @@ class DroneTracker:
                 self.track_drones(boxes,track_ids,conf_levels,annotated_frame)
                 _, buffer = cv2.imencode('.jpg', annotated_frame)
                 frame_base64 = base64.b64encode(buffer.tobytes()).decode('utf-8')
-                socket.emit('video_chunk', frame_base64)
+                socket.emit('video_chunk', { 'frame': frame_base64, 'track_ids': track_ids,'conf_levels':conf_levels })
+                # socket.emit('video_chunk', frame_base64)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
             else:
