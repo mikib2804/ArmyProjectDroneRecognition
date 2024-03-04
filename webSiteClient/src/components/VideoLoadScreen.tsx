@@ -24,33 +24,33 @@ function VideoLoadScreen() {
     navigate(nav);
   };
 
-  useEffect(() => {
-    async function start() {
-      // ,{autoConnect: false, reconnection: true, forceNew: false}
-      const encodedFileName = encodeURIComponent("video (1080p).mp4");
+  // useEffect(() => {
+  //   async function start() {
+  //     // ,{autoConnect: false, reconnection: true, forceNew: false}
+  //     const encodedFileName = encodeURIComponent("video (1080p).mp4");
 
-      const message = {
-        data: {
-          file: { encodedFileName },
-          id: "65bf488772af4d8dde4714ab",
-        },
-      };
-      socket.emit("client_video_message", message);
-      socket.on("message_from_server", (newmessage) => {
-        // setReceivedMessage(message);
-        console.log(newmessage);
-      });
-      socket.on("video_chunk", (data) => {
-        // console.log('getting data');
-        setframe("data:image/jpeg;base64," + data);
-      });
-      return () => {
-        console.log("in return");
-        socket.disconnect();
-      };
-    }
-    start();
-  }, []);
+  //     const message = {
+  //       data: {
+  //         file: { encodedFileName },
+  //         id: "65bf488772af4d8dde4714ab",
+  //       },
+  //     };
+  //     socket.emit("client_video_message", message);
+  //     socket.on("message_from_server", (newmessage) => {
+  //       // setReceivedMessage(message);
+  //       console.log(newmessage);
+  //     });
+  //     socket.on("video_chunk", (data) => {
+  //       // console.log('getting data');
+  //       setframe("data:image/jpeg;base64," + data.frame);
+  //     });
+  //     return () => {
+  //       console.log("in return");
+  //       socket.disconnect();
+  //     };
+  //   }
+  //   start();
+  // }, []);
 
   const handleDisconnect = () => {
     console.log("disconnectclient");

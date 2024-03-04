@@ -40,12 +40,18 @@ interface Option {
   y: number;
   z: number;
 }
+interface DataOfDrone {
+  droneId: number[];
+  confLevel: string[];
+  imgBuffer: string;
+}
 const customIcon = new Icon({
   iconUrl: "src/components/images/pointerMap.png",
   iconSize: [50, 50],
   iconAnchor: [15, 30], // Center of the icon bottom edge
 });
 function TestSocketIo() {
+  const [droneData, setDroneData] = useState<DataOfDrone[]>([]);
   const [documentation, setDocumentation] = useState("");
   const [activeContent, setActiveContent] = useState(true);
   const [addCamButtonClicked, setAddCamButtonClicked] = useState(true);
@@ -247,6 +253,8 @@ function TestSocketIo() {
       setframe={setframe}
       setBackehandData={setbackehandData}
       setPositoionList={setPositoionList}
+      setDroneData={setDroneData}
+      droneData={droneData}
       positoionList={positoionList}
       socket={socket}
       backehandData={backehandData}
@@ -365,6 +373,8 @@ function TestSocketIo() {
                   setframe={setframe}
                   setBackehandData={setbackehandData}
                   setPositoionList={setPositoionList}
+                  setDroneData={setDroneData}
+                  droneData={droneData}
                   positoionList={positoionList}
                   socket={socket}
                   backehandData={backehandData}
@@ -409,6 +419,8 @@ function TestSocketIo() {
                     startEffect={closed}
                     frame={frame}
                     setframe={setframe}
+                    setDroneData={setDroneData}
+                    droneData={droneData}
                   />
                   {/* <button className='returnButton' onClick={()=>handleDisconnect()}><FaMapLocationDot /></button> */}
                 </Popup>

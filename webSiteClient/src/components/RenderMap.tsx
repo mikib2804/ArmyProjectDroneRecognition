@@ -11,11 +11,17 @@ function RenderBaseZoom(props: {
   setZoom: (zoom: number) => void;
   setIndex: (placePosition: Position) => void;
 }) {
-  const { LatLng, zoom } = props;
+  const { LatLng, zoom, setIndex, setZoom } = props;
 
   const map = useMap();
   useEffect(() => {
     map.setView(LatLng, zoom);
+    setZoom(zoom);
+    const indexToPlace: Position = {
+      x: LatLng.lat,
+      y: LatLng.lng,
+    };
+    setIndex(indexToPlace);
   }, [LatLng, zoom]);
 
   return <></>;
