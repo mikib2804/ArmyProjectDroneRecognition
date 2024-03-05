@@ -24,31 +24,21 @@ import { VscDebugStart } from "react-icons/vsc";
 import { io, Socket } from "socket.io-client";
 import { IoMdPause } from "react-icons/io";
 import DisplayCams from "./DisplayCams";
+import CamObject from "../components/DataOfInterface/CamObject";
+import DataOfDrone from "../components/DataOfInterface/DataOfDrone";
+import MarkerInter from "../components/DataOfInterface/Marker";
+import Option from "../components/DataOfInterface/Option";
+import Position from "../components/DataOfInterface/Position";
 
-interface Marker {
-  lat: number;
-  lng: number;
-}
-interface Position {
-  x: number;
-  y: number;
-}
-interface Option {
-  value: string;
-  label: string;
-  x: number;
-  y: number;
-  z: number;
-}
-interface DataOfDrone {
-  droneId: number[];
-  confLevel: string[];
-  imgBuffer: string;
-}
 const customIcon = new Icon({
   iconUrl: "src/components/images/pointerMap.png",
   iconSize: [50, 50],
   iconAnchor: [15, 30], // Center of the icon bottom edge
+});
+const detectionMarker = new Icon({
+  iconUrl: "src/components/images/Drone .GIF",
+  iconSize: [100, 100],
+  iconAnchor: [40, 55], // Center of the icon bottom edge
 });
 function TestSocketIo() {
   const [droneData, setDroneData] = useState<DataOfDrone[]>([]);
@@ -143,7 +133,7 @@ function TestSocketIo() {
     start();
   }, []);
 
-  const [markers, setMarkers] = useState<Marker[]>([]);
+  const [markers, setMarkers] = useState<MarkerInter[]>([]);
   const handleClick = (e: any) => {
     const { lat, lng } = e.latlng;
     setMarkers([...markers, { lat, lng }]);
@@ -407,24 +397,53 @@ function TestSocketIo() {
             /> */}
 
             {positoionList.map((marker, index) => (
-              <Marker
-                key={index}
-                position={[marker.x, marker.y]}
-                icon={customIcon}
-              >
-                <Popup className="fullscreen-popup">
-                  Camera {index + 1} configuration
-                  <StreamVideoDiv
-                    socket={socket}
-                    startEffect={closed}
-                    frame={frame}
-                    setframe={setframe}
-                    setDroneData={setDroneData}
-                    droneData={droneData}
-                  />
-                  {/* <button className='returnButton' onClick={()=>handleDisconnect()}><FaMapLocationDot /></button> */}
-                </Popup>
-              </Marker>
+              <>
+                {droneData.length > 0 ? (
+                  <>
+                    <Marker
+                      position={[marker.x, marker.y]}
+                      icon={detectionMarker}
+                    ></Marker>
+                    <Marker
+                      key={index}
+                      position={[marker.x, marker.y]}
+                      icon={customIcon}
+                    >
+                      <Popup className="fullscreen-popup">
+                        Camera {index + 1} configuration
+                        <StreamVideoDiv
+                          socket={socket}
+                          startEffect={closed}
+                          frame={frame}
+                          setframe={setframe}
+                          setDroneData={setDroneData}
+                          droneData={droneData}
+                        />
+                        {/* <button className='returnButton' onClick={()=>handleDisconnect()}><FaMapLocationDot /></button> */}
+                      </Popup>
+                    </Marker>
+                  </>
+                ) : (
+                  <Marker
+                    key={index}
+                    position={[marker.x, marker.y]}
+                    icon={customIcon}
+                  >
+                    <Popup className="fullscreen-popup">
+                      Camera {index + 1} configuration
+                      <StreamVideoDiv
+                        socket={socket}
+                        startEffect={closed}
+                        frame={frame}
+                        setframe={setframe}
+                        setDroneData={setDroneData}
+                        droneData={droneData}
+                      />
+                      {/* <button className='returnButton' onClick={()=>handleDisconnect()}><FaMapLocationDot /></button> */}
+                    </Popup>
+                  </Marker>
+                )}
+              </>
             ))}
             <MapClickHandler />
           </MapContainer>

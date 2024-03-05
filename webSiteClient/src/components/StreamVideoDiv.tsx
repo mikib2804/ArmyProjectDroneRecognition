@@ -9,12 +9,12 @@ import { AiFillHome } from "react-icons/ai";
 import { Buffer } from "buffer";
 import { io, Socket } from "socket.io-client";
 import DivsByDroneData from "./DivsByDroneData";
+import CamObject from "../components/DataOfInterface/CamObject";
+import DataOfDrone from "../components/DataOfInterface/DataOfDrone";
+import Marker from "../components/DataOfInterface/Marker";
+import Option from "../components/DataOfInterface/Option";
+import Position from "../components/DataOfInterface/Position";
 
-interface DataOfDrone {
-  droneId: number[];
-  confLevel: string[];
-  imgBuffer: string;
-}
 function StreamVideoDiv(props: {
   socket: Socket;
   startEffect: boolean;
