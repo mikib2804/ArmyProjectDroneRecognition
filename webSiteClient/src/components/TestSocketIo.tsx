@@ -103,6 +103,7 @@ function TestSocketIo() {
         );
         const csmData = await csmRes.json();
         csmData.forEach((item: any) => {
+          createCameraSocket(csmData);
           data.forEach(
             (base: {
               value: string;
@@ -132,7 +133,9 @@ function TestSocketIo() {
     }
     start();
   }, []);
-
+  const createCameraSocket = (csmData) => {
+    //TODO create camera sockets and start listen events
+  };
   const [markers, setMarkers] = useState<MarkerInter[]>([]);
   const handleClick = (e: any) => {
     const { lat, lng } = e.latlng;
@@ -401,11 +404,12 @@ function TestSocketIo() {
                 {droneData.length > 0 ? (
                   <>
                     <Marker
+                      key={"a" + index}
                       position={[marker.x, marker.y]}
                       icon={detectionMarker}
                     ></Marker>
                     <Marker
-                      key={index}
+                      key={"b" + index}
                       position={[marker.x, marker.y]}
                       icon={customIcon}
                     >
@@ -425,7 +429,7 @@ function TestSocketIo() {
                   </>
                 ) : (
                   <Marker
-                    key={index}
+                    key={"c" + index}
                     position={[marker.x, marker.y]}
                     icon={customIcon}
                   >

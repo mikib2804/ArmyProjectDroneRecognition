@@ -62,3 +62,12 @@ class MongoUpdateFile:
             {'$push': {'DtectionsHistory': inserted_id}},
             upsert=True
         )
+        
+    def get_all_Camfiles(self):
+        files = MongoUpdateFile.col.find()
+        file_ids = []
+        for camId in files:
+            # print(camId)
+            file_ids.append({'dId':camId['_id'],'camVideoName':camId['videoName']})
+            
+        return file_ids

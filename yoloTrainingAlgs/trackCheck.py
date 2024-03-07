@@ -79,7 +79,7 @@ class DroneTracker:
         file_object.write(str(confLevel))
         file_object.close()
             
-    def track_drones(self,boxes,track_ids,conf_levels,annotated_frame):
+    def track_drones(self,boxes,track_ids,conf_levels,annotated_frame,toNameSpace):
         for box, track_id, conf_level, obj_class in zip(boxes, track_ids, conf_levels, self.class_names):
             x, y, w, h = box
             track = self.track_history[track_id]
@@ -103,7 +103,7 @@ class DroneTracker:
             newBoxes=int(x - w / 2), int(y - h / 2), int(x + w / 2), int(y + h / 2)
             self.saveCroppedImage(annotated_frame,newBoxes,self.video_name,track_id,conf_level)
         self.frames.append(annotated_frame)
-        cv2.imshow("YOLOv8 Tracking", annotated_frame)
+        cv2.imshow(f"YOLOv8 Tracking{toNameSpace}", annotated_frame)
     
     
     def newEditedVideo(self,video_name,size):
@@ -121,7 +121,7 @@ class DroneTracker:
         video.release()
     
         
-    def track_video(self,socket):
+    def track_video(self,socket,toNameSpace):
         self.cap = cv2.VideoCapture(self.path_Video)
         while self.cap.isOpened() :
             width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH) + 0.5)
@@ -143,16 +143,16 @@ class DroneTracker:
                 
             frame_rate = self.cap.get(cv2.CAP_PROP_FPS)
             if success and self.parentObj.running_flag:
-                results = self.model.track(frame, persist=True)
+                results = self.model.track(frame, persist=True ,show=False)
                 boxes = results[0].boxes.xywh.cpu()
                 track_ids = results[0].boxes.id.int().cpu().tolist()
                 self.class_names.append(results[0].names[0])
                 conf_levels = results[0].boxes.conf.cpu().tolist() if hasattr(results[0].boxes, 'conf') else []
                 annotated_frame = frame.copy()
-                self.track_drones(boxes,track_ids,conf_levels,annotated_frame)
+                self.track_drones(boxes,track_ids,conf_levels,annotated_frame,toNameSpace)
                 _, buffer = cv2.imencode('.jpg', annotated_frame)
                 frame_base64 = base64.b64encode(buffer.tobytes()).decode('utf-8')
-                socket.emit('video_chunk', { 'frame': frame_base64, 'track_ids': track_ids,'conf_levels':conf_levels })
+                socket.emit('video_chunk', { 'frame': frame_base64, 'track_ids': track_ids,'conf_levels':conf_levels },namespace=toNameSpace)
                 # socket.emit('video_chunk', frame_base64)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break

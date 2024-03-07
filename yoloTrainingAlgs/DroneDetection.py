@@ -24,17 +24,32 @@ class DroneServer:
         self.connected_clients = set()
         self.running_flag = True
         self.thread=None
+        self.threadAdday=[]
         CORS(self.app)  # Enable Cross-Origin Resource Sharing (CORS)
-        # self.app.add_url_rule('/api/data/', 'get_data', self.get_data_using_detect, methods=['GET'])
-        self.socketio.on_event('client_video_message', self.handle_message)
-        self.socketio.on_event('disconnectclient',self.stopyoloDetection)
-        # process_thread = Thread(target=self.process_file, args=(self.event,self))
-        # process_thread.name = " process_thread"
-        # process_thread.start()
-    
-        # self.socketio.on_event('disconnectclient', self.stopyoloDetection)
-        # print(self.app.add_url_rule('/api/data/', 'get_data', self.get_data_using_track, methods=['GET']))
-    
+        self.create_allCameras()
+        # self.socketio.on_event('client_video_message', self.handle_message)# ,namespace='/test'
+        # self.socketio.on_event('disconnectclient',self.stopyoloDetection)
+
+    def create_allCameras(self,):
+        obj = MongoUpdateFile(self.fileId,None,None,None,None,None)
+        camList=obj.get_all_Camfiles()
+        print(camList)
+        for camId in camList:
+            print(camId)
+            toNameSpace='/'+str(camId['dId'])
+            # self.socketio.on_event('client_video_message', self.handle_message,toNameSpace)
+            process_thread = Thread(target=self.openStreamUsingSocketIo , args=(camId['camVideoName'],camId['dId']),daemon=True)
+            process_thread.name = "process_thread "+str(camId['dId'])
+            process_thread.start()
+            self.threadAdday.append(process_thread)
+            # print(camId)
+        # fetch from db all cameras
+        # loop for each camera
+        #     create self.socketio.on_event('client_video_message', self.handle_message)# ,namespace='/cameraid'
+        #     create thread for each file process_thread = Thread(target=self.openStreamUsingSocketIo(encoded_file_name,id_value))
+        # 
+        # 
+        
     def stopyoloDetection(self,message):
         print('the message',message)
         # if(message=='stopFunction'):
@@ -55,21 +70,11 @@ class DroneServer:
         if(data):
             modified_message = 'GOT DATA'
             self.socketio.emit('message_from_server', modified_message)
-            # self.openStreamUsingSocketIo(encoded_file_name,id_value)
-            # self.openStreamUsingSocketIo(encoded_file_name,id_value)
-            # self.socketio.start_background_task(self.openStreamUsingSocketIo(encoded_file_name,id_value))
-            # receiveData = multiprocessing.Process(target=self.openStreamUsingSocketIo(encoded_file_name,id_value))
-            # self.event.set()
             self.running_flag = True
             print('after background task')
             process_thread = Thread(target=self.openStreamUsingSocketIo(encoded_file_name,id_value))
             process_thread.name = "process_thread"
             process_thread.start()
-        
-            # thread = threading.Thread(target=self.openStreamUsingSocketIo(encoded_file_name,id_value),daemon=True)
-            # thread.start()
-  
-            # self.openStreamUsingSocketIo(encoded_file_name,id_value)
         else:
             modified_message = 'the message from client is possibly NULL'
             self.socketio.emit('message_from_server', modified_message)
@@ -86,13 +91,14 @@ class DroneServer:
         modified_streamFilename = streamFilename.replace('%20', ' ')
         self.file_name = modified_streamFilename
         self.fileId = streamFileId
+        toNameSpace='/'+str(streamFileId)
         # print('the id ', self.fileId)
         if self.file_name is None:
-           self.socketio.emit('message_from_server', 'data is null')
+           self.socketio.emit('message_from_server', 'data is null',namespace=toNameSpace)
         uploads_dir = rf'C:\misha\reactNodeJsWorks\ArmyProjectDroneRecognition\WebSiteServer\uploads'
         video_path = os.path.join(uploads_dir, self.file_name)
         objVideoDetect = DroneTracker(self,video_path,self.file_name,self.fileId)#
-        target=objVideoDetect.track_video(self.socketio)
+        target=objVideoDetect.track_video(self.socketio,toNameSpace)
   
         
         obj = MongoUpdateFile(self.fileId,None,None,None,None,None)
