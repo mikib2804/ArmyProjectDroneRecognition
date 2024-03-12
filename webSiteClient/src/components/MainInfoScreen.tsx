@@ -11,7 +11,7 @@ import { CiCircleCheck } from "react-icons/ci";
 import { MdEdit } from "react-icons/md";
 import { FaCamera } from "react-icons/fa";
 import { IoIosCheckmarkCircle } from "react-icons/io";
-import ControllerBuild from "./ControllerBuild";
+import ControllerBuild from "./Esp32Project/ControllerBuild";
 
 function mainInfoScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
