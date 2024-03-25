@@ -68,6 +68,6 @@ class MongoUpdateFile:
         file_ids = []
         for camId in files:
             # print(camId)
-            file_ids.append({'dId':camId['_id'],'camVideoName':camId['videoName']})
+            file_ids.append({'dId':camId['_id'],'camVideoName':camId['videoName'],'baseName':camId['base']})
             
         return file_ids

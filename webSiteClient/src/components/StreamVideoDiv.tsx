@@ -16,48 +16,23 @@ import Option from "../components/DataOfInterface/Option";
 import Position from "../components/DataOfInterface/Position";
 
 function StreamVideoDiv(props: {
-  socket: Socket;
+  // socket: Socket;
+  camIdBaseName: string;
   startEffect: boolean;
   frame: string;
-  setframe: (frame: string) => void;
+  // setCamIdBaseName: (camIdBaseName: string) => void;
+  // setframe: (frame: string) => void;
   setDroneData: (positoionList: DataOfDrone[]) => void;
   droneData: DataOfDrone[];
 }) {
   const mapRef = useRef(null);
 
   const [colosed, setclosed] = useState(false);
-  var { socket, startEffect, frame, setframe, setDroneData, droneData } = props;
-  // const socket=io("http://localhost:5000");
-  //   useEffect(() => {
-  //     async function start() {
-  //       // ,{autoConnect: false, reconnection: true, forceNew: false}
-  //       const encodedFileName = encodeURIComponent("video (1080p).mp4");
-
-  //       const message = {
-  //         data: {
-  //           file: { encodedFileName },
-  //           id: "65bf488772af4d8dde4714ab",
-  //         },
-  //       };
-  //       socket.emit("client_video_message", message);
-  //       socket.on("message_from_server", (newmessage) => {
-  //         // setReceivedMessage(message);
-  //         console.log(newmessage);
-  //       });
-  //       socket.on("video_chunk", (data) => {
-  //         // console.log('getting data');
-  //         setframe("data:image/jpeg;base64," + data.frame);
-  //       });
-  //       return () => {
-  //         console.log("in return");
-  //         socket.disconnect();
-  //         //   handleDisconnect();
-  //       };
-  //     }
-  //     if (startEffect === false) {
-  //       start();
-  //     }
-  //   }, []);
+  // var { socket, startEffect, frame, setframe, setDroneData, droneData } = props;
+  let { camIdBaseName, startEffect, frame, setDroneData, droneData } = props;
+  useEffect(() => {
+    // console.log(camIdBaseName);
+  }, [camIdBaseName]);
 
   return (
     <>

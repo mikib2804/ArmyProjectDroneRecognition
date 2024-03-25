@@ -4,7 +4,7 @@ from flask_cors import CORS
 from check import DroneDetection
 from mongoUpdate import MongoUpdateFile
 from trackCheck import DroneTracker
-from flask_socketio import SocketIO, send
+from flask_socketio import SocketIO ,Namespace, send
 from threading import Thread, Event
 import multiprocessing
 
@@ -30,15 +30,22 @@ class DroneServer:
         # self.socketio.on_event('client_video_message', self.handle_message)# ,namespace='/test'
         # self.socketio.on_event('disconnectclient',self.stopyoloDetection)
 
+    def my_function_handler(self,data):
+        print(data)
+        
+
     def create_allCameras(self,):
         obj = MongoUpdateFile(self.fileId,None,None,None,None,None)
         camList=obj.get_all_Camfiles()
         print(camList)
         for camId in camList:
-            print(camId)
+            print('starting cameras :', camId)
+            
             toNameSpace='/'+str(camId['dId'])
+            self.socketio.on_event('my event', self.my_function_handler, namespace=toNameSpace)
+            
             # self.socketio.on_event('client_video_message', self.handle_message,toNameSpace)
-            process_thread = Thread(target=self.openStreamUsingSocketIo , args=(camId['camVideoName'],camId['dId']),daemon=True)
+            process_thread = Thread(target=self.openStreamUsingSocketIo , args=(camId['camVideoName'],camId['dId'],camId['baseName']),daemon=True)
             process_thread.name = "process_thread "+str(camId['dId'])
             process_thread.start()
             self.threadAdday.append(process_thread)
@@ -87,7 +94,7 @@ class DroneServer:
         droneDetection.openStreamUsingSocketIo("video (1080p).mp4","65bf488772af4d8dde4714ab")
             # event.clear()
     
-    def openStreamUsingSocketIo(self,streamFilename,streamFileId):
+    def openStreamUsingSocketIo(self,streamFilename,streamFileId,baseName):
         modified_streamFilename = streamFilename.replace('%20', ' ')
         self.file_name = modified_streamFilename
         self.fileId = streamFileId
@@ -98,7 +105,7 @@ class DroneServer:
         uploads_dir = rf'C:\misha\reactNodeJsWorks\ArmyProjectDroneRecognition\WebSiteServer\uploads'
         video_path = os.path.join(uploads_dir, self.file_name)
         objVideoDetect = DroneTracker(self,video_path,self.file_name,self.fileId)#
-        target=objVideoDetect.track_video(self.socketio,toNameSpace)
+        target=objVideoDetect.track_video(self.socketio,toNameSpace,baseName)
   
         
         obj = MongoUpdateFile(self.fileId,None,None,None,None,None)

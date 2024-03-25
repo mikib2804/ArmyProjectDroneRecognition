@@ -18,7 +18,7 @@ class DroneTracker:
         self.model=YOLO(self.model_path)
         self.fileId=fileId
         self.path_Video=video_path
-        self.cap = cv2.VideoCapture(video_path)
+        # self.cap = cv2.VideoCapture(video_path)
         self.track_history = defaultdict(lambda: [])
         self.class_names = []
         self.video_name=video_name
@@ -36,8 +36,8 @@ class DroneTracker:
             distance = np.sqrt(dx**2 + dy**2)
             time_elapsed = 1
             speed = distance / time_elapsed
-            print(speed)
-            print(round(speed))
+            # print(speed)
+            # print(round(speed))
             return speed
         else:
             return 0
@@ -62,7 +62,7 @@ class DroneTracker:
         x1, y1, x2, y2 = box
         # Crop the object using the bounding box coordinates
         ultralytics_crop_object = img[int(y1):int(y2), int(x1):int(x2)]
-        print(ultralytics_crop_object)
+        # print(ultralytics_crop_object)
         # Save the cropped object as an image
         cv2.imwrite(rf'{folder_path}/ultralytics_crop_' + str(counter) + '.png', ultralytics_crop_object)
         _, buffer = cv2.imencode('.png', ultralytics_crop_object)
@@ -84,9 +84,9 @@ class DroneTracker:
             x, y, w, h = box
             track = self.track_history[track_id]
             track.append((float(x), float(y)))  # x, y center point
-            print(len(track))
+            # print(len(track))
             self.speed=self.calcSpeed(track)
-            print('the speed',self.speed)
+            # print('the speed',self.speed)
             color = (255, 0, 0)
             cv2.rectangle(annotated_frame, (int(x - w / 2), int(y - h / 2)), (int(x + w / 2), int(y + h / 2)), color, thickness=2)
             label = f"Class: {obj_class}, Confidence: {(conf_level*100):.3f}%"
@@ -121,30 +121,32 @@ class DroneTracker:
         video.release()
     
         
-    def track_video(self,socket,toNameSpace):
-        self.cap = cv2.VideoCapture(self.path_Video)
-        while self.cap.isOpened() :
-            width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH) + 0.5)
-            height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT) + 0.5)
+    def track_video(self,socket,toNameSpace,baseName):
+        cap = cv2.VideoCapture(self.path_Video)
+        while cap.isOpened() :
+            width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) + 0.5)
+            height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) + 0.5)
             local_size = (width, height)
-            print(local_size)
-            success, frame = self.cap.read()
+            # print(local_size)
+            success, frame = cap.read()
             if not success:
-                print("End of video stream or error occurred.")
-                self.cap.release()
-                cv2.destroyAllWindows()
-                self.newEditedVideo(self.video_name,local_size)
+                print("End of video stream or error occurred.",toNameSpace)
+                cap.release()
+                self.class_names.clear()
+                # self.newEditedVideo(self.video_name,local_size)
                 print('Amount of detected drones:', self.amount_detected)
-                self.cap = cv2.VideoCapture(self.path_Video)
-                width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH) + 0.5)
-                height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT) + 0.5)
+                cap = cv2.VideoCapture(self.path_Video)
+                width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) + 0.5)
+                height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) + 0.5)
                 local_size = (width, height)
-                success, frame = self.cap.read()
+                success, frame = cap.read()
                 
-            frame_rate = self.cap.get(cv2.CAP_PROP_FPS)
+            frame_rate = cap.get(cv2.CAP_PROP_FPS)
             if success and self.parentObj.running_flag:
                 results = self.model.track(frame, persist=True ,show=False)
                 boxes = results[0].boxes.xywh.cpu()
+                if(results[0].boxes.id==None):
+                    continue
                 track_ids = results[0].boxes.id.int().cpu().tolist()
                 self.class_names.append(results[0].names[0])
                 conf_levels = results[0].boxes.conf.cpu().tolist() if hasattr(results[0].boxes, 'conf') else []
@@ -152,16 +154,15 @@ class DroneTracker:
                 self.track_drones(boxes,track_ids,conf_levels,annotated_frame,toNameSpace)
                 _, buffer = cv2.imencode('.jpg', annotated_frame)
                 frame_base64 = base64.b64encode(buffer.tobytes()).decode('utf-8')
-                socket.emit('video_chunk', { 'frame': frame_base64, 'track_ids': track_ids,'conf_levels':conf_levels },namespace=toNameSpace)
+                socket.emit('video_chunk', { 'frame': frame_base64, 'track_ids': track_ids,'conf_levels':conf_levels,'baseName':baseName },namespace=toNameSpace)
                 # socket.emit('video_chunk', frame_base64)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
-            else:
-                break
+            # else:
+            #     break
 
-        self.cap.release()
+        cap.release()
         cv2.destroyAllWindows()
-        self.newEditedVideo(self.video_name,local_size)
         print('Amount of detected drones:', self.amount_detected)
 
 # Usage:

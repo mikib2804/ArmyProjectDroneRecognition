@@ -1,4 +1,10 @@
-import React, { ChangeEvent, useEffect, useRef, useState } from "react";
+import React, {
+  ChangeEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   MapContainer,
   TileLayer,
@@ -29,7 +35,8 @@ import DataOfDrone from "../components/DataOfInterface/DataOfDrone";
 import MarkerInter from "../components/DataOfInterface/Marker";
 import Option from "../components/DataOfInterface/Option";
 import Position from "../components/DataOfInterface/Position";
-
+import Dialog from "./DragbleDataLog";
+import { log } from "console";
 const customIcon = new Icon({
   iconUrl: "src/components/images/pointerMap.png",
   iconSize: [50, 50],
@@ -40,6 +47,7 @@ const detectionMarker = new Icon({
   iconSize: [100, 100],
   iconAnchor: [40, 55], // Center of the icon bottom edge
 });
+let camIdBaseNameVar: string = "";
 function TestSocketIo() {
   const [droneData, setDroneData] = useState<DataOfDrone[]>([]);
   const [documentation, setDocumentation] = useState("");
@@ -47,21 +55,34 @@ function TestSocketIo() {
   const [addCamButtonClicked, setAddCamButtonClicked] = useState(true);
   const [CamDisplaybuttonClicked, setCamDisplayButtonClicked] = useState(false);
   const [closed, setclosed] = useState(false);
+  const [detectionLogList, setDetectionLogList] = useState<DataOfDrone[]>([]);
   const [popupOpen, setPopupOpen] = useState<boolean>(false);
   const [index, setIndex] = useState<Position>();
   const [zoom, setZoom] = useState<number>();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const API_URL = "http://localhost:8000/zzz/clients";
-  const socket = io("http://localhost:5000");
+  // io("http://localhost:5000");
+  const socket = io("");
+  const [sockets, setSockets] = useState<Socket[]>([]);
   const [selectedOption, setSelectedOption] = useState<Option | undefined>();
   const [positoionList, setPositoionList] = useState<Option[]>([]);
   const [optionList, setOptionList] = useState<Option[]>([]);
+  // const [camIdBaseName, setCamIdBaseName] = useState<string>("");
+
   const [frame, setframe] = useState("");
+  const [currentSocket, setCurrentSocket] = useState<number>();
+  const [markers, setMarkers] = useState<MarkerInter[]>([]);
+  // const [frames, setFrames] = useState<string[]>([]);
+  // var frames: string[] = [];
+
+  // const [idLst, setIdLst] = useState<number[]>([]);
   const [backehandData, setbackehandData] = useState([
     {
       _id: "12345",
     },
   ]);
+  // console.log(backehandData);
+
   useEffect(() => {
     async function start() {
       try {
@@ -102,8 +123,10 @@ function TestSocketIo() {
           }
         );
         const csmData = await csmRes.json();
+        clearSocketArrayData();
+
+        createCameraSocket(csmData);
         csmData.forEach((item: any) => {
-          createCameraSocket(csmData);
           data.forEach(
             (base: {
               value: string;
@@ -133,10 +156,65 @@ function TestSocketIo() {
     }
     start();
   }, []);
-  const createCameraSocket = (csmData) => {
-    //TODO create camera sockets and start listen events
+  const clearSocketArrayData = () => {
+    setSockets([]);
   };
-  const [markers, setMarkers] = useState<MarkerInter[]>([]);
+  const createCameraSocket = (csmData: any) => {
+    let counter = 0;
+    // Create socket connections dynamically
+    const localsockets = csmData.map((cam: any) =>
+      io(`http://localhost:5000/${cam._id}`, {
+        forceNew: true,
+      })
+    );
+    // io(`http://localhost:5000/${cam._id}`)
+    // Loop through each socket and add event listeners
+    console.log("outinstate: ", camIdBaseNameVar);
+    localsockets.forEach((socket: Socket, index: number) => {
+      setCurrentSocket(index);
+      counter++;
+      let TemDroneData: DataOfDrone[] = [];
+      socket.on("video_chunk", (data) => {
+        if (camIdBaseNameVar === data.baseName) {
+          console.log("instate: ", camIdBaseNameVar, index);
+          setframe("data:image/jpeg;base64," + data.frame);
+        }
+        // replaceItemAtSpecificIndex(s
+        //   counter,
+        //   index,
+        //   "data:image/jpeg;base64," + data.frame
+        // );
+        // console.log(`Data from socket ${index + 1}:`, data);
+        if (data.track_ids) {
+          data.track_ids.map((ids: number, index: number) => {
+            if (!TemDroneData.find((objid) => objid.droneId === ids)) {
+              TemDroneData.push({
+                droneId: data.track_ids[index],
+                confLevel: data.conf_levels[index],
+                imgBuffer: "data:image/jpeg;base64," + data.frame,
+                baseName: data.baseName,
+                // baseName: data.baseName
+              });
+              setDetectionLogList((detectionLogList) => [
+                ...detectionLogList,
+                {
+                  droneId: data.track_ids[index],
+                  confLevel: data.conf_levels[index],
+                  imgBuffer: "data:image/jpeg;base64," + data.frame,
+                  baseName: data.baseName,
+                },
+              ]);
+            }
+          });
+        }
+      });
+    });
+    setSockets((sockets) => [...sockets, localsockets]);
+  };
+
+  // console.log("detectionLogList", detectionLogList);
+  // console.log(sockets);
+
   const handleClick = (e: any) => {
     const { lat, lng } = e.latlng;
     setMarkers([...markers, { lat, lng }]);
@@ -243,19 +321,21 @@ function TestSocketIo() {
       setIndex={setIndex}
       setZoom={setZoom}
       setclosed={setclosed}
-      setframe={setframe}
+      // setframe={setframe}
       setBackehandData={setbackehandData}
       setPositoionList={setPositoionList}
       setDroneData={setDroneData}
+      documentation={documentation}
       droneData={droneData}
       positoionList={positoionList}
-      socket={socket}
+      // socket={socket}
       backehandData={backehandData}
     />;
     setActiveContent(false);
     setAddCamButtonClicked(false);
     setCamDisplayButtonClicked(true);
   };
+  // console.log("cam out useeffect", camIdBaseName);
 
   return (
     <>
@@ -363,13 +443,14 @@ function TestSocketIo() {
                   setIndex={setIndex}
                   setZoom={setZoom}
                   setclosed={setclosed}
-                  setframe={setframe}
+                  // setframe={setframe}
                   setBackehandData={setbackehandData}
                   setPositoionList={setPositoionList}
                   setDroneData={setDroneData}
+                  documentation={documentation}
                   droneData={droneData}
                   positoionList={positoionList}
-                  socket={socket}
+                  // socket={socket}
                   backehandData={backehandData}
                 />
               </div>
@@ -414,12 +495,14 @@ function TestSocketIo() {
                       icon={customIcon}
                     >
                       <Popup className="fullscreen-popup">
-                        Camera {index + 1} configuration
+                        Camera {marker.label} configuration
                         <StreamVideoDiv
-                          socket={socket}
+                          // socket={sockets[0]}
+                          // setCamIdBaseName={setCamIdBaseName}
+                          camIdBaseName={camIdBaseNameVar}
                           startEffect={closed}
                           frame={frame}
-                          setframe={setframe}
+                          // setframe={setframe}
                           setDroneData={setDroneData}
                           droneData={droneData}
                         />
@@ -432,16 +515,21 @@ function TestSocketIo() {
                     key={"c" + index}
                     position={[marker.x, marker.y]}
                     icon={customIcon}
+                    eventHandlers={{
+                      click: () => (camIdBaseNameVar = marker.label),
+                    }}
                   >
                     <Popup className="fullscreen-popup">
-                      Camera {index + 1} configuration
+                      Camera {marker.label} configuration
                       <StreamVideoDiv
-                        socket={socket}
+                        camIdBaseName={camIdBaseNameVar}
+                        // socket={socket}
                         startEffect={closed}
                         frame={frame}
-                        setframe={setframe}
+                        // setframe={setframe}
                         setDroneData={setDroneData}
                         droneData={droneData}
+                        // setCamIdBaseName={setCamIdBaseName}
                       />
                       {/* <button className='returnButton' onClick={()=>handleDisconnect()}><FaMapLocationDot /></button> */}
                     </Popup>
@@ -453,6 +541,11 @@ function TestSocketIo() {
           </MapContainer>
         </div>
       </div>
+      <Dialog
+        setDetectionLogList={setDetectionLogList}
+        detectionLogList={detectionLogList}
+        show={true}
+      />
       <Ownership />
     </>
   );

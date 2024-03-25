@@ -79,9 +79,33 @@
     height: 70px;
     width:82px ;
 }
-.map-text-title{
+.map-text-title {
     margin-left: 23%;
     color: white;
+    position: relative; /* Ensure proper positioning */
+    overflow: hidden; /* Hide overflow to prevent clipping */
+    padding-bottom: 5px;
+}
+
+.map-text-title::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 3px; /* Adjust as needed */
+    background-color: #019fb6;
+    animation: expandBorder 1s ease forwards; /* Apply animation */
+    transform: translateX(-50%); /* Center the pseudo-element */
+}
+
+@keyframes expandBorder {
+    from {
+        width: 0; /* Start with no width */
+    }
+    to {
+        width: 100%; /* End with full width */
+    }
 }
 .map-image-container{
     height: 100%;
@@ -191,7 +215,7 @@
     flex-direction: column;
 }
 .mapDisplay-Conatiner-big{
-    width: 100%;
+    width: 95%;
     height: 100%;
     margin-left: 5%;
     /* display: flex;
@@ -234,7 +258,7 @@
     text-align: center;
     justify-content: center;
     width: 92%;
-    height: 12%;
+    height: 18%;
     display: flex;
     flex-direction: column;
     border-radius: 8px;
