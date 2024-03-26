@@ -1,19 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
-import "../MapVideoHolder.css";
-import Ownership from "./Ownership";
-import NavigationBar from "./NavigationBar";
-import axios from "axios";
-import { GiReturnArrow } from "react-icons/gi";
-import { Navigate, useNavigate } from "react-router-dom";
-import { AiFillHome } from "react-icons/ai";
-import { Buffer } from "buffer";
-import { io, Socket } from "socket.io-client";
+import "../css//MapVideoHolder.css";
 import DivsByDroneData from "./DivsByDroneData";
-import CamObject from "../components/DataOfInterface/CamObject";
 import DataOfDrone from "../components/DataOfInterface/DataOfDrone";
-import Marker from "../components/DataOfInterface/Marker";
-import Option from "../components/DataOfInterface/Option";
-import Position from "../components/DataOfInterface/Position";
 
 function StreamVideoDiv(props: {
   // socket: Socket;
@@ -21,7 +9,7 @@ function StreamVideoDiv(props: {
   startEffect: boolean;
   frame: string;
   // setCamIdBaseName: (camIdBaseName: string) => void;
-  // setframe: (frame: string) => void;
+  setframe: (frame: string) => void;
   setDroneData: (positoionList: DataOfDrone[]) => void;
   droneData: DataOfDrone[];
 }) {
@@ -29,16 +17,18 @@ function StreamVideoDiv(props: {
 
   const [colosed, setclosed] = useState(false);
   // var { socket, startEffect, frame, setframe, setDroneData, droneData } = props;
-  let { camIdBaseName, startEffect, frame, setDroneData, droneData } = props;
+  let { camIdBaseName, startEffect, frame, setframe, setDroneData, droneData } =
+    props;
   useEffect(() => {
-    // console.log(camIdBaseName);
+    setframe("");
+    console.log(camIdBaseName);
   }, [camIdBaseName]);
 
   return (
     <>
       <div className="camDetection-container">
         <div className="videoInPopUp">
-          {frame ? (
+          {frame && camIdBaseName ? (
             <img
               src={frame}
               style={{

@@ -156,6 +156,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
     const userGot = await ClientModel.find({ userName: req.query.message});
     console.log(`the id of the logged user is ${userGot[0]._id}`);
     const dataFound = await FileModel.find({ userId: userGot[0]._id});
+    console.log(dataFound);
     // console.log(`user File Data ${dataFound}`);
     return res.status(200).send(dataFound);
   }

@@ -1,5 +1,6 @@
 import React, {
   ChangeEvent,
+  ReactNode,
   useCallback,
   useEffect,
   useRef,
@@ -15,29 +16,23 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { Icon, latLng } from "leaflet";
-import "C:/misha/reactNodeJsWorks/ArmyProjectDroneRecognition/webSiteClient/src/mapStyle.css";
+import "C:/misha/reactNodeJsWorks/ArmyProjectDroneRecognition/webSiteClient/src/css/mapStyle.css";
 import axios from "axios";
 import { BsCloudUpload } from "react-icons/bs";
 import { GiCctvCamera } from "react-icons/gi";
 import Select from "react-select";
-import { CiCircleCheck } from "react-icons/ci";
-import { MdEdit } from "react-icons/md";
-import { FaMapLocationDot, FaTrashCan } from "react-icons/fa6";
-import RenderBaseZoom from "./RenderMap";
+
 import Ownership from "./Ownership";
 import StreamVideoDiv from "./StreamVideoDiv";
-import { VscDebugStart } from "react-icons/vsc";
 import { io, Socket } from "socket.io-client";
-import { IoMdPause } from "react-icons/io";
 import DisplayCams from "./DisplayCams";
-import CamObject from "../components/DataOfInterface/CamObject";
 import DataOfDrone from "../components/DataOfInterface/DataOfDrone";
 import MarkerInter from "../components/DataOfInterface/Marker";
 import Option from "../components/DataOfInterface/Option";
 import Position from "../components/DataOfInterface/Position";
 import Dialog from "./DragbleDataLog";
-import { log } from "console";
-const customIcon = new Icon({
+
+const pointerIcon = new Icon({
   iconUrl: "src/components/images/pointerMap.png",
   iconSize: [50, 50],
   iconAnchor: [15, 30], // Center of the icon bottom edge
@@ -66,6 +61,7 @@ function TestSocketIo() {
   const [sockets, setSockets] = useState<Socket[]>([]);
   const [selectedOption, setSelectedOption] = useState<Option | undefined>();
   const [positoionList, setPositoionList] = useState<Option[]>([]);
+  const [alertList, setAlertList] = useState<string[]>([]);
   const [optionList, setOptionList] = useState<Option[]>([]);
   // const [camIdBaseName, setCamIdBaseName] = useState<string>("");
 
@@ -123,10 +119,11 @@ function TestSocketIo() {
           }
         );
         const csmData = await csmRes.json();
-        clearSocketArrayData();
 
         createCameraSocket(csmData);
         csmData.forEach((item: any) => {
+          console.log(item);
+
           data.forEach(
             (base: {
               value: string;
@@ -144,6 +141,7 @@ function TestSocketIo() {
                     z: base.z,
                     x: base.x,
                     y: base.y,
+                    // item.DtectionsHistory.length > 0 ? true :
                   },
                 ]);
               }
@@ -154,11 +152,10 @@ function TestSocketIo() {
         console.log(error);
       }
     }
+
     start();
   }, []);
-  const clearSocketArrayData = () => {
-    setSockets([]);
-  };
+
   const createCameraSocket = (csmData: any) => {
     let counter = 0;
     // Create socket connections dynamically
@@ -177,24 +174,22 @@ function TestSocketIo() {
       socket.on("video_chunk", (data) => {
         if (camIdBaseNameVar === data.baseName) {
           console.log("instate: ", camIdBaseNameVar, index);
+          setDroneData([...droneData, ...TemDroneData]);
+          // positoionList;
           setframe("data:image/jpeg;base64," + data.frame);
         }
-        // replaceItemAtSpecificIndex(s
-        //   counter,
-        //   index,
-        //   "data:image/jpeg;base64," + data.frame
-        // );
-        // console.log(`Data from socket ${index + 1}:`, data);
+
         if (data.track_ids) {
           data.track_ids.map((ids: number, index: number) => {
             if (!TemDroneData.find((objid) => objid.droneId === ids)) {
+              setAlertList((alertList) => [...alertList, data.baseName]);
               TemDroneData.push({
                 droneId: data.track_ids[index],
                 confLevel: data.conf_levels[index],
                 imgBuffer: "data:image/jpeg;base64," + data.frame,
                 baseName: data.baseName,
-                // baseName: data.baseName
               });
+
               setDetectionLogList((detectionLogList) => [
                 ...detectionLogList,
                 {
@@ -211,6 +206,7 @@ function TestSocketIo() {
     });
     setSockets((sockets) => [...sockets, localsockets]);
   };
+  console.log(alertList);
 
   // console.log("detectionLogList", detectionLogList);
   // console.log(sockets);
@@ -283,6 +279,7 @@ function TestSocketIo() {
                 _id: response.data.fielMy._id,
                 pathF: response.data.fielMy.pathF,
                 videoName: response.data.fielMy.videoName,
+                positoionList: response.data.fielMy.positoionList,
               }, // Adding a new item with the nextId and provided name
             ]);
           }
@@ -336,7 +333,42 @@ function TestSocketIo() {
     setCamDisplayButtonClicked(true);
   };
   // console.log("cam out useeffect", camIdBaseName);
-
+  const DisplayMarkerDrone = () => {
+    let tempAlertlist: Option[] = [];
+    positoionList.map((place: Option) => {
+      // !!  equals != null || undefined
+      if (!!alertList.find((marker) => marker === place.label)) {
+        tempAlertlist.push(place);
+      }
+    });
+    return tempAlertlist.map((di, index: number) => {
+      return (
+        <Marker
+          key={"a" + index}
+          position={[di.x, di.y]}
+          icon={detectionMarker}
+          eventHandlers={{
+            click: () => (camIdBaseNameVar = di.label),
+          }}
+        >
+          <Popup className="fullscreen-popup">
+            Camera {di.label} configuration
+            <StreamVideoDiv
+              camIdBaseName={camIdBaseNameVar}
+              // socket={socket}
+              startEffect={closed}
+              frame={frame}
+              setframe={setframe}
+              setDroneData={setDroneData}
+              droneData={droneData}
+              // setCamIdBaseName={setCamIdBaseName}
+            />
+            {/* <button className='returnButton' onClick={()=>handleDisconnect()}><FaMapLocationDot /></button> */}
+          </Popup>
+        </Marker>
+      );
+    });
+  };
   return (
     <>
       <div className="map-container">
@@ -479,69 +511,41 @@ function TestSocketIo() {
               setZoom={setZoom}
               setIndex={setIndex}
             /> */}
-
+            {DisplayMarkerDrone()}
             {positoionList.map((marker, index) => (
-              <>
-                {droneData.length > 0 ? (
-                  <>
-                    <Marker
-                      key={"a" + index}
-                      position={[marker.x, marker.y]}
-                      icon={detectionMarker}
-                    ></Marker>
-                    <Marker
-                      key={"b" + index}
-                      position={[marker.x, marker.y]}
-                      icon={customIcon}
-                    >
-                      <Popup className="fullscreen-popup">
-                        Camera {marker.label} configuration
-                        <StreamVideoDiv
-                          // socket={sockets[0]}
-                          // setCamIdBaseName={setCamIdBaseName}
-                          camIdBaseName={camIdBaseNameVar}
-                          startEffect={closed}
-                          frame={frame}
-                          // setframe={setframe}
-                          setDroneData={setDroneData}
-                          droneData={droneData}
-                        />
-                        {/* <button className='returnButton' onClick={()=>handleDisconnect()}><FaMapLocationDot /></button> */}
-                      </Popup>
-                    </Marker>
-                  </>
-                ) : (
-                  <Marker
-                    key={"c" + index}
-                    position={[marker.x, marker.y]}
-                    icon={customIcon}
-                    eventHandlers={{
-                      click: () => (camIdBaseNameVar = marker.label),
-                    }}
-                  >
-                    <Popup className="fullscreen-popup">
-                      Camera {marker.label} configuration
-                      <StreamVideoDiv
-                        camIdBaseName={camIdBaseNameVar}
-                        // socket={socket}
-                        startEffect={closed}
-                        frame={frame}
-                        // setframe={setframe}
-                        setDroneData={setDroneData}
-                        droneData={droneData}
-                        // setCamIdBaseName={setCamIdBaseName}
-                      />
-                      {/* <button className='returnButton' onClick={()=>handleDisconnect()}><FaMapLocationDot /></button> */}
-                    </Popup>
-                  </Marker>
-                )}
-              </>
+              <div key={index}>
+                <Marker
+                  key={"c" + index}
+                  position={[marker.x, marker.y]}
+                  icon={pointerIcon}
+                  eventHandlers={{
+                    click: () => (camIdBaseNameVar = marker.label),
+                  }}
+                >
+                  <Popup className="fullscreen-popup">
+                    Camera {marker.label} configuration
+                    <StreamVideoDiv
+                      camIdBaseName={camIdBaseNameVar}
+                      // socket={socket}
+                      startEffect={closed}
+                      frame={frame}
+                      setframe={setframe}
+                      setDroneData={setDroneData}
+                      droneData={droneData}
+                      // setCamIdBaseName={setCamIdBaseName}
+                    />
+                    {/* <button className='returnButton' onClick={()=>handleDisconnect()}><FaMapLocationDot /></button> */}
+                  </Popup>
+                </Marker>
+              </div>
             ))}
             <MapClickHandler />
           </MapContainer>
         </div>
       </div>
       <Dialog
+        alertList={alertList}
+        setAlertList={setAlertList}
         setDetectionLogList={setDetectionLogList}
         detectionLogList={detectionLogList}
         show={true}

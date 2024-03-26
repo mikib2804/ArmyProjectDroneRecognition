@@ -4,7 +4,7 @@ import os
 class MongoUpdateFile:
     mongo_client = MongoClient('mongodb://localhost:27017')
     db = mongo_client.LostData
-    col = db["filems"]
+    filesDb = db["filems"]
     DetectTbl=db["dtections"]
     Trackesdb=db["trackes"]
     
@@ -20,9 +20,9 @@ class MongoUpdateFile:
         self.global_xyxy=xyxy
 
     def updateFileById(self):
-        total_docs = MongoUpdateFile.col.count_documents({})
-        print(MongoUpdateFile.col.name, "has", total_docs, "total documents.")
-        doc = MongoUpdateFile.col.find_one_and_update(
+        total_docs = MongoUpdateFile.filesDb.count_documents({})
+        print(MongoUpdateFile.filesDb.name, "has", total_docs, "total documents.")
+        doc = MongoUpdateFile.filesDb.find_one_and_update(
             {"_id": ObjectId(self.global_fileid)},
             {"$set": {"ready": True}},
             upsert=True
@@ -38,6 +38,9 @@ class MongoUpdateFile:
             'xyxy': self.global_xyxy,  
             }
             MongoUpdateFile.Trackesdb.insert_one(new_object)
+            findUpdateId=MongoUpdateFile.Trackesdb.find_one({"videoId": self.global_fileid})
+            print(findUpdateId['_id'])
+            MongoUpdateFile.filesDb.update_one({"_id": self.global_fileid}, {"$push": {"DtectionsHistory": findUpdateId['_id']}})
     
     def saveVideoData(self):
         new_object = {
@@ -57,14 +60,14 @@ class MongoUpdateFile:
             {'$set': {"userId": self.global_fileid}},
             upsert=True
         )
-        docfile = MongoUpdateFile.col.find_one_and_update(
+        docfile = MongoUpdateFile.filesDb.find_one_and_update(
             {"_id": ObjectId(self.global_fileid)},
             {'$push': {'DtectionsHistory': inserted_id}},
             upsert=True
         )
         
     def get_all_Camfiles(self):
-        files = MongoUpdateFile.col.find()
+        files = MongoUpdateFile.filesDb.find()
         file_ids = []
         for camId in files:
             # print(camId)

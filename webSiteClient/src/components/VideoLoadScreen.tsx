@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import "../VideoLoadScreen.css";
+import "../css/VideoLoadScreen.css";
 import Ownership from "./Ownership";
 import NavigationBar from "./NavigationBar";
 import axios from "axios";

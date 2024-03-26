@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import "../Register.css";
+import "../css/Register.css";
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";

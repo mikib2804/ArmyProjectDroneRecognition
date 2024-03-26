@@ -1,10 +1,10 @@
 // NavigationBar.tsx
 import React, { useState, useEffect } from "react";
-import "../NavigationBar.css";
+import "../css/NavigationBar.css";
 import { GiHamburgerMenu } from "react-icons/gi";
 import { SidebarData } from "./SidebarData";
 import MainInfoScreen from "./MainInfoScreen";
-import "../MainInfoScreen.css";
+import "../css/MainInfoScreen.css";
 import { useNavigate } from "react-router-dom";
 const NavigationBar: React.FC = () => {
   const [toggleMenu, setToggleMenu] = useState(false);

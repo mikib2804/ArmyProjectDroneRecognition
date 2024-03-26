@@ -1,5 +1,5 @@
 import React from "react";
-import "../MainInfoScreen.css";
+import "C:/misha/reactNodeJsWorks/ArmyProjectDroneRecognition/webSiteClient/src/css/MainInfoScreen.css";
 function Ownership() {
   return (
     <div className="footer-content">

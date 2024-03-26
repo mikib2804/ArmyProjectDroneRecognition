@@ -11,14 +11,14 @@ import {
 import Login from "./components/Login";
 import Register from "./components/Registr";
 import MainInfoScreen from "./components/MainInfoScreen";
-import "./App.css";
+import "../src/css/App.css";
 import VideoLoadScreen from "./components/VideoLoadScreen";
 import axios from "axios";
 import ControllerBuild from "./components/Esp32Project/ControllerBuild";
 import PrivetRout from "./components/PrivetRout";
 import ConnectToServer from "./components/Esp32Project/ConnectToServer";
-import TestSocketIo from "./components/TestSocketIo";
 import PrivetConnectToEsp32 from "./components/PrivetConnectToEsp32";
+import TestSocketIo from "./components/TestSocketIo";
 function App() {
   const [user, setUser] = useState(null);
 
