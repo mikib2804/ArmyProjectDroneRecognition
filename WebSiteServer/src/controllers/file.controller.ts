@@ -164,6 +164,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
   export const removeFileFromMongo = async (req: Request, res: Response) => {
     console.log(req.params.fileId);
     const result = await FileModel.deleteOne({ _id: req.params.fileId});
+    console.log(result);
     if (result.deletedCount === 1) {
       res.status(200).json({ message: 'Item deleted successfully' });
     } else {

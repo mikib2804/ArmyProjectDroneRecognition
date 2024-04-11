@@ -7,6 +7,7 @@ const detectionSchema = new Schema(
       originalname: { type: String },
       mimetype: { type: String },
       buffer: { type: Buffer },
+      checked: { type: Boolean },
       confLevel: { type: Number },
       xyxy: [{
         x1: { type: Number },
