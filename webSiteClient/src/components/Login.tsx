@@ -30,7 +30,7 @@ function Login() {
         if (response.data === "foundUser") {
           localStorage.removeItem("name");
           localStorage.setItem("name", JSON.stringify(myNewUser));
-          refreshPage("/main");
+          refreshPage("/ioSocket");
           return true;
         } else {
           alert("user or password arent correct");
@@ -90,7 +90,7 @@ function Login() {
           </form>
         </div>
       </div>
-      <Ownership />
+      <Ownership colorcondition="white" />
     </>
   );
 }

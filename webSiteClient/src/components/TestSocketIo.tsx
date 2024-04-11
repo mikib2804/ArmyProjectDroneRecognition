@@ -31,6 +31,12 @@ import MarkerInter from "../components/DataOfInterface/Marker";
 import Option from "../components/DataOfInterface/Option";
 import Position from "../components/DataOfInterface/Position";
 import Dialog from "./DragbleDataLog";
+import { IoMdDownload } from "react-icons/io";
+import DownloadComponent from "./DownloadComponent";
+import FrameAndFps from "./DataOfInterface/FrameAndFps";
+import Statistics from "./Statistics";
+import LoginRout from "./LoginRout";
+import ZoomedDetection from "./ZoomedDetection";
 
 const pointerIcon = new Icon({
   iconUrl: "src/components/images/pointerMap.png",
@@ -51,21 +57,22 @@ function TestSocketIo() {
   const [CamDisplaybuttonClicked, setCamDisplayButtonClicked] = useState(false);
   const [closed, setclosed] = useState(false);
   const [detectionLogList, setDetectionLogList] = useState<DataOfDrone[]>([]);
-  const [popupOpen, setPopupOpen] = useState<boolean>(false);
+
   const [index, setIndex] = useState<Position>();
   const [zoom, setZoom] = useState<number>();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const API_URL = "http://localhost:8000/zzz/clients";
   // io("http://localhost:5000");
-  const socket = io("");
   const [sockets, setSockets] = useState<Socket[]>([]);
   const [selectedOption, setSelectedOption] = useState<Option | undefined>();
   const [positoionList, setPositoionList] = useState<Option[]>([]);
+  const [showZoomImageId, setShowZoomImageId] = useState<any>(); //to replace type
   const [alertList, setAlertList] = useState<string[]>([]);
   const [optionList, setOptionList] = useState<Option[]>([]);
   // const [camIdBaseName, setCamIdBaseName] = useState<string>("");
-
-  const [frame, setframe] = useState("");
+  // const [DroneTostream, setDroneTostream] = useState<string[]>([]);
+  // const [frame, setframe] = useState("");
+  const [frame, setframe] = useState<FrameAndFps>();
   const [currentSocket, setCurrentSocket] = useState<number>();
   const [markers, setMarkers] = useState<MarkerInter[]>([]);
   // const [frames, setFrames] = useState<string[]>([]);
@@ -156,56 +163,68 @@ function TestSocketIo() {
     start();
   }, []);
 
-  const createCameraSocket = (csmData: any) => {
-    let counter = 0;
-    // Create socket connections dynamically
-    const localsockets = csmData.map((cam: any) =>
-      io(`http://localhost:5000/${cam._id}`, {
-        forceNew: true,
-      })
-    );
-    // io(`http://localhost:5000/${cam._id}`)
-    // Loop through each socket and add event listeners
-    console.log("outinstate: ", camIdBaseNameVar);
-    localsockets.forEach((socket: Socket, index: number) => {
-      setCurrentSocket(index);
-      counter++;
-      let TemDroneData: DataOfDrone[] = [];
-      socket.on("video_chunk", (data) => {
-        if (camIdBaseNameVar === data.baseName) {
-          console.log("instate: ", camIdBaseNameVar, index);
-          setDroneData([...droneData, ...TemDroneData]);
-          // positoionList;
-          setframe("data:image/jpeg;base64," + data.frame);
-        }
+  const createCameraSocket = useCallback(
+    (csmData: any) => {
+      let counter = 0;
+      // Create socket connections dynamically
+      const localsockets = csmData.map((cam: any) =>
+        io(`http://localhost:5000/${cam._id}`, {
+          forceNew: true,
+        })
+      );
+      // io(`http://localhost:5000/${cam._id}`)
+      // Loop through each socket and add event listeners
+      console.log("outinstate: ", camIdBaseNameVar);
+      localsockets.forEach((socket: Socket, index: number) => {
+        setCurrentSocket(index);
+        counter++;
+        let TemDroneData: DataOfDrone[] = [];
+        socket.on("video_chunk", (data) => {
+          if (camIdBaseNameVar === data.baseName) {
+            console.log("instate: ", camIdBaseNameVar, index);
+            if (TemDroneData.length > droneData.length) {
+              setDroneData([...droneData, ...TemDroneData]);
+            }
+            // positoionList;
+            setframe({
+              frame: "data:image/jpeg;base64," + data.frame,
+              frameFps: data.fps,
+            });
+            // setframe("data:image/jpeg;base64," + data.frame);
+          }
 
-        if (data.track_ids) {
-          data.track_ids.map((ids: number, index: number) => {
-            if (!TemDroneData.find((objid) => objid.droneId === ids)) {
-              setAlertList((alertList) => [...alertList, data.baseName]);
-              TemDroneData.push({
-                droneId: data.track_ids[index],
-                confLevel: data.conf_levels[index],
-                imgBuffer: "data:image/jpeg;base64," + data.frame,
-                baseName: data.baseName,
-              });
-
-              setDetectionLogList((detectionLogList) => [
-                ...detectionLogList,
-                {
+          if (data.track_ids) {
+            data.track_ids.map((ids: number, index: number) => {
+              if (!!!TemDroneData.find((objid) => objid.droneId === ids)) {
+                console.log(detectionLogList);
+                setAlertList((alertList) => [...alertList, data.baseName]);
+                TemDroneData.push({
                   droneId: data.track_ids[index],
                   confLevel: data.conf_levels[index],
                   imgBuffer: "data:image/jpeg;base64," + data.frame,
                   baseName: data.baseName,
-                },
-              ]);
-            }
-          });
-        }
+                  frameFps: data.fps,
+                });
+
+                setDetectionLogList((detectionLogList) => [
+                  ...detectionLogList,
+                  {
+                    droneId: data.track_ids[index],
+                    confLevel: data.conf_levels[index],
+                    imgBuffer: "data:image/jpeg;base64," + data.frame,
+                    baseName: data.baseName,
+                    frameFps: data.fps,
+                  },
+                ]);
+              }
+            });
+          }
+        });
       });
-    });
-    setSockets((sockets) => [...sockets, localsockets]);
-  };
+      setSockets((sockets) => [...sockets, localsockets]);
+    },
+    [detectionLogList]
+  );
   console.log(alertList);
 
   // console.log("detectionLogList", detectionLogList);
@@ -271,6 +290,7 @@ function TestSocketIo() {
                 },
               ]);
             }
+
             setbackehandData((prevData) => [
               ...prevData,
               {
@@ -334,6 +354,7 @@ function TestSocketIo() {
   };
   // console.log("cam out useeffect", camIdBaseName);
   const DisplayMarkerDrone = () => {
+    //show animation of the drone
     let tempAlertlist: Option[] = [];
     positoionList.map((place: Option) => {
       // !!  equals != null || undefined
@@ -352,12 +373,19 @@ function TestSocketIo() {
           }}
         >
           <Popup className="fullscreen-popup">
-            Camera {di.label} configuration
+            <div className="fullscreen-popup-Title">
+              <div id="fpsDisplay"> {frame?.frameFps}fps</div>
+              <div className="popup-Title-text">
+                Camera {di.label} configuration
+              </div>
+              <DownloadComponent basename={di.label} droneData={droneData} />
+            </div>
+
             <StreamVideoDiv
               camIdBaseName={camIdBaseNameVar}
               // socket={socket}
               startEffect={closed}
-              frame={frame}
+              frame={frame!}
               setframe={setframe}
               setDroneData={setDroneData}
               droneData={droneData}
@@ -388,6 +416,7 @@ function TestSocketIo() {
           <div className="map-text-container">
             <h1 className="map-text-title">108 Drone Detection Project</h1>
           </div>
+          <LoginRout />
         </div>
         <div className="cam-side-data">
           <div className="buttonData">
@@ -523,12 +552,15 @@ function TestSocketIo() {
                   }}
                 >
                   <Popup className="fullscreen-popup">
-                    Camera {marker.label} configuration
+                    <div className="popup-Title-text">
+                      Camera {marker.label} configuration
+                    </div>
+
                     <StreamVideoDiv
                       camIdBaseName={camIdBaseNameVar}
                       // socket={socket}
                       startEffect={closed}
-                      frame={frame}
+                      frame={frame!}
                       setframe={setframe}
                       setDroneData={setDroneData}
                       droneData={droneData}
@@ -543,14 +575,23 @@ function TestSocketIo() {
           </MapContainer>
         </div>
       </div>
+
+      <Statistics />
+      <ZoomedDetection
+        showZoomImageId={showZoomImageId}
+        setShowZoomImageId={setShowZoomImageId}
+      />
       <Dialog
+        showZoomImageId={showZoomImageId}
+        setShowZoomImageId={setShowZoomImageId}
         alertList={alertList}
         setAlertList={setAlertList}
         setDetectionLogList={setDetectionLogList}
         detectionLogList={detectionLogList}
         show={true}
       />
-      <Ownership />
+
+      <Ownership colorcondition="notWhite" />
     </>
   );
 }

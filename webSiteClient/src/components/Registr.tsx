@@ -26,7 +26,7 @@ function Register() {
         }
         localStorage.clear();
         localStorage.setItem("name", JSON.stringify(myNewUser));
-        refreshPage("/main");
+        refreshPage("/ioSocket");
         return true;
       })
       .catch((error) => {
@@ -101,7 +101,7 @@ function Register() {
           </form>
         </div>
       </div>
-      <Ownership />
+      <Ownership colorcondition="white" />
     </>
   );
 }

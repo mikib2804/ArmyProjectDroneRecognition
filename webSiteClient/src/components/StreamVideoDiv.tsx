@@ -2,14 +2,15 @@ import React, { useEffect, useState, useRef } from "react";
 import "../css//MapVideoHolder.css";
 import DivsByDroneData from "./DivsByDroneData";
 import DataOfDrone from "../components/DataOfInterface/DataOfDrone";
+import FrameAndFps from "./DataOfInterface/FrameAndFps";
 
 function StreamVideoDiv(props: {
   // socket: Socket;
   camIdBaseName: string;
   startEffect: boolean;
-  frame: string;
+  frame: FrameAndFps;
   // setCamIdBaseName: (camIdBaseName: string) => void;
-  setframe: (frame: string) => void;
+  setframe: (frame: FrameAndFps) => void;
   setDroneData: (positoionList: DataOfDrone[]) => void;
   droneData: DataOfDrone[];
 }) {
@@ -20,7 +21,10 @@ function StreamVideoDiv(props: {
   let { camIdBaseName, startEffect, frame, setframe, setDroneData, droneData } =
     props;
   useEffect(() => {
-    setframe("");
+    setframe({
+      frame: "",
+      frameFps: 0,
+    });
     console.log(camIdBaseName);
   }, [camIdBaseName]);
 
@@ -29,14 +33,17 @@ function StreamVideoDiv(props: {
       <div className="camDetection-container">
         <div className="videoInPopUp">
           {frame && camIdBaseName ? (
-            <img
-              src={frame}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-              }}
-            />
+            <>
+              {/* {frame.frameFps} */}
+              <img
+                src={frame.frame}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                }}
+              />
+            </>
           ) : (
             <div className="loader"></div>
           )}
