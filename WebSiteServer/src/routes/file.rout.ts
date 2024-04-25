@@ -1,5 +1,5 @@
 import express from "express";
-import { GetEditedFile, GetSavedUderFiles, fileToUpload, removeFileFromMongo} from "../controllers/file.controller";
+import { GetEditedFile, GetSavedUderFiles, GetUserFiles, fileToUpload, removeFileFromMongo} from "../controllers/file.controller";
 import multer from "multer";
 
 const fileR = express.Router();
@@ -17,4 +17,5 @@ fileR.get("/allFiles",GetSavedUderFiles);
 fileR.get("/getEdited", GetEditedFile);
 fileR.delete("/removeFile/:fileId", removeFileFromMongo);
 fileR.post('/upload', upload.single('file'), fileToUpload);
+fileR.get("/userFiles/:userId",GetUserFiles);
 export default fileR;

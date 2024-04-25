@@ -1,0 +1,71 @@
+.main-navContainer{
+    width: 15%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.main-navContainer:hover{
+    height: 95%;
+}
+.NavOptions{
+
+    border: 1px solid black;
+    display: flex;
+    flex-direction: column;
+    z-index: 2;
+    color: white;
+    position: fixed;
+    height: 15%;
+    /* width: 50%; */
+    background-color: white;
+    color: black;
+    border-radius: 8px;
+    margin-top: 11%;
+}
+
+#returnTologin{
+    height: 10%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5em;
+    color: white;
+    cursor: pointer;
+    
+}
+/* #returnTologin:hover{
+    height: 95%;
+} */
+.NavOptions-row{
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    width: 100%;
+    height: 34%;
+    cursor: pointer;
+}
+.NavOptions-row:hover{
+    background-color:  rgb(163, 189, 227);
+    /* color: white; */
+    border-radius: 8px;
+}
+#DataNavOptions-title{
+    width: 80%;
+   padding-left: 5px;
+    /* height: 100%; */
+}
+#DataNavOptions-icon{
+    width: 20%;
+    /* height: 100%; */
+    display: flex;
+    justify-content: center;
+}
+.removeUser{
+    
+}
+.removeUser:hover{
+    background-color: rgb(151, 9, 9);
+    border-radius: 8px;
+}

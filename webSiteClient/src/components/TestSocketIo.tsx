@@ -35,8 +35,9 @@ import { IoMdDownload } from "react-icons/io";
 import DownloadComponent from "./DownloadComponent";
 import FrameAndFps from "./DataOfInterface/FrameAndFps";
 import Statistics from "./Statistics";
-import LoginRout from "./LoginRout";
+import LoginRout from "./NavigationRout";
 import ZoomedDetection from "./ZoomedDetection";
+import TopScreenTitle from "./TopScreenTitle";
 
 const pointerIcon = new Icon({
   iconUrl: "src/components/images/pointerMap.png",
@@ -400,24 +401,7 @@ function TestSocketIo() {
   return (
     <>
       <div className="map-container">
-        <div className="top-Map-Screen-titel">
-          <div className="map-image-container">
-            <img
-              className="Bamza_108_icon"
-              src="src/components/images/Bamza_108.png"
-              alt="Bamza_108_icon"
-            />
-            <img
-              className="IAF_icon"
-              src="src/components/images/IAF.png"
-              alt="IAF_icon"
-            />
-          </div>
-          <div className="map-text-container">
-            <h1 className="map-text-title">108 Drone Detection Project</h1>
-          </div>
-          <LoginRout />
-        </div>
+        <TopScreenTitle displayText={"108 Drone Detection Project"} />
         <div className="cam-side-data">
           <div className="buttonData">
             <button

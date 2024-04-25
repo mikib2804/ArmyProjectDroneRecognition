@@ -1,0 +1,79 @@
+
+.Whole-page-container {
+  width: 100%;
+  max-width: 100%; /* Adjust as needed */
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Container for displaying data */
+.display-data-container {
+  margin-top: 2%;
+  width: 80%;
+  height: 75%;
+  overflow-y: auto; /* Enable vertical scrolling */
+  border: 2px solid rgb(255, 255, 255);
+  background-color: aliceblue;
+  border-radius: 8px;
+}
+
+/* Styles for the table */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto; /* Enable horizontal scrolling if needed */
+}
+
+.table-container table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  border-radius: 8px;
+}
+
+.table-container th,
+.table-container td {
+  border: 1px solid #ccc; /* Adjust border color */
+  padding: 8px; /* Adjust padding */
+  text-align: left;
+}
+
+/* Styling for table titles */
+.titles th {
+  background-color:rgb(67, 87, 117);
+  color: white;
+}
+
+/* Styling for rows */
+.row-of-tbl {
+  cursor: pointer;
+  height: 100px;
+
+}
+.row-of-tbl:hover{
+  background-color: rgb(163, 189, 227);
+  color: white;
+}
+
+/* Styling for selected row */
+.row-of-tbl.selected {
+  background-color: rgb(163, 189, 227);
+  color: white; /* Adjust background color */
+  border: 2px solid white;
+}
+
+/* Styling for the nested table */
+.file-log-table {
+  width: 100%;
+  margin-top: 10px; /* Adjust spacing */
+}
+
+.file-log-table th,
+.file-log-table td {
+  border: 1px solid #ccc; /* Adjust border color */
+  padding: 8px; /* Adjust padding */
+  text-align: left;
+}
+

@@ -1,0 +1,37 @@
+.schemaStyle {
+
+    background-color: white;
+    border-radius: 10px;
+    border: 3px solid white;
+    position: absolute;
+    cursor: move;
+    top: 20%;
+    left: 5%;
+    color: white;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1;
+    width: 41rem;
+    height: 25rem;
+    /* object-fit: contain; */
+}
+.exitStatistics{
+    right: 0;
+    display: flex;
+    color:  rgb(67, 87, 117);
+    position: absolute;
+    top: 0;
+    cursor: pointer;
+    margin-right: 3%;
+    height: auto;
+    width: auto;
+}
+.exitStatistics:hover{
+    height: 9.5%;
+    align-items: center;
+}
+#exitStatistics-icon{
+    font-size: 2em;
+}

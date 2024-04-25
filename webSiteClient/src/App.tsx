@@ -15,6 +15,7 @@ import "../src/css/App.css";
 import VideoLoadScreen from "./components/VideoLoadScreen";
 import PrivetRout from "./components/PrivetRout";
 import TestSocketIo from "./components/TestSocketIo";
+import WebSiteInspaction from "./components/WebSiteInspaction";
 function App() {
   const [user, setUser] = useState(null);
 
@@ -27,6 +28,14 @@ function App() {
             element={
               <PrivetRout>
                 <TestSocketIo />
+              </PrivetRout>
+            }
+          />
+          <Route
+            path="/WebSiteInspaction"
+            element={
+              <PrivetRout>
+                <WebSiteInspaction />
               </PrivetRout>
             }
           />

@@ -1,0 +1,12 @@
+.App {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: end;
+    background-color:rgb(67, 87, 117);
+}
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }

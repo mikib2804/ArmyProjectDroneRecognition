@@ -14,6 +14,6 @@ clientRouter.get("/", getClients);
 clientRouter.post("/addNew", createClient);
 clientRouter.post("/isIn", checkIfIsIn);
 clientRouter.put("/:id", updateClient);
-clientRouter.delete("/:id", deleteClient);
+clientRouter.delete("/removeUser/:id", deleteClient);
 
 export default clientRouter;

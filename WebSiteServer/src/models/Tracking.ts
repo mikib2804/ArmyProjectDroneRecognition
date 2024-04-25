@@ -14,7 +14,7 @@ const trackSchema = new Schema(
         w: { type: Number },
         h: { type: Number },
       }],
-      DtectionsHistory: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Dtections' }],
+      // DtectionsHistory: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Dtections' }],
     },
     { versionKey: false }
   );

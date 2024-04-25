@@ -32,7 +32,7 @@ class MongoUpdateFile:
 
     def addNewDroneById(self, droneId):
         new_object = {
-            "videoId": self.global_fileid,
+            "videoId": str(self.global_fileid),
             "originalname": self.global_originalname,
             "droneId": droneId,
             "buffer": self.global_buffer,
@@ -41,7 +41,7 @@ class MongoUpdateFile:
         }
         MongoUpdateFile.Trackesdb.insert_one(new_object)
         findUpdateId = MongoUpdateFile.Trackesdb.find_one(
-            {"videoId": self.global_fileid}
+            {"videoId": str(self.global_fileid)}
         )
         print(findUpdateId["_id"])
         MongoUpdateFile.filesDb.update_one(

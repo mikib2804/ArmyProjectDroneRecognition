@@ -1,0 +1,99 @@
+.Dialog {
+    width: 30%;
+    height: 70%;
+    background-color: rgb(67, 87, 117);
+    border-radius: 10px;
+    border: 3px solid white;
+    position: absolute;
+    cursor: move;
+    top: 20%;
+    left: 5%;
+    color: white;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 0;
+}
+.MinimaizeDetectioLog{
+    width: 30%;
+    height:10%;
+    background-color: rgb(67, 87, 117);
+    border-radius: 10px;
+    border: 3px solid white;
+    position: absolute;
+    cursor: move;
+    top: 20%;
+    left: 10%;
+    color: white;
+    font-weight: bold;
+
+}
+
+.hidden {
+    display: none;
+}
+.LogDroneDetectDataContainer{
+    margin-top: 3px;
+    padding: 2px;
+    width: 95%;
+    height: 20%;
+    color: black;
+    background-color: rgb(93, 115, 148);
+    border: 2px solid rgb(126, 131, 135);
+    flex-direction: row;
+    display: flex;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+.DialogTitle {
+    font-weight: bold;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid white;
+    justify-content: space-between;
+    display: flex;
+    width: 100%;
+    height: 5%;
+    justify-content: space-around;
+}
+.DialogTitleMini{
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid white;
+    justify-content: space-between;
+    display: flex;
+    width: 100%;
+    height: 50%;
+    justify-content: space-around;
+}
+.Contents {
+    width: 95%;
+    height: 85%;
+    /* padding-top: 50px;
+    padding-bottom: 200px; */
+    background-color: white;
+    /* justify-content: center; */
+    color: black;
+    margin-top: 10px;
+    display: flex;
+    overflow-y: auto;
+    border-radius: 8px;
+    flex-direction: column;
+    align-items: center;
+}
+
+.closeButton {
+    /* font-size: 12px;
+    width: 100px;
+    color: black;
+    border: 2px solid black;
+    border-radius: 25px;
+    padding: 10px;
+    margin: 10px;
+    margin-left: 140px; */
+    cursor: pointer;
+}

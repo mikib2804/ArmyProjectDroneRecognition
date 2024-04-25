@@ -1,0 +1,148 @@
+import React, { useState, MouseEvent, useEffect } from "react";
+import "../css/DragbleDataLog.css";
+import { FaWindowMinimize } from "react-icons/fa";
+import { IoIosResize, IoMdResize } from "react-icons/io";
+import DataOfDrone from "./DataOfInterface/DataOfDrone";
+import ZoomedDetection from "./ZoomedDetection";
+
+interface DialogProps {
+  show: boolean;
+  detectionLogList: DataOfDrone[];
+  alertList: string[];
+  showZoomImageId: any;
+  setShowZoomImageId: (showZoomImageId: any) => void;
+  setAlertList: (alertList: string[]) => void;
+  setDetectionLogList: (detectionLogList: DataOfDrone[]) => void;
+}
+
+function Dialog(props: DialogProps) {
+  const {
+    show,
+    detectionLogList,
+    setDetectionLogList,
+    setAlertList,
+    alertList,
+    showZoomImageId,
+    setShowZoomImageId,
+  } = props;
+  const [onClose, setOnClose] = useState(true);
+  const [diffX, setDiffX] = useState(0);
+  const [diffY, setDiffY] = useState(0);
+
+  const [dragging, setDragging] = useState(false);
+  const [styles, setStyles] = useState<React.CSSProperties>({});
+  useEffect(() => {}, [detectionLogList]);
+  const dragStart = (e: MouseEvent<HTMLDivElement>) => {
+    setDiffX(e.screenX - (e.currentTarget.getBoundingClientRect().left || 0));
+    setDiffY(e.screenY - (e.currentTarget.getBoundingClientRect().top || 0));
+    setDragging(true);
+  };
+
+  const draggingHandler = (e: MouseEvent<HTMLDivElement>) => {
+    if (dragging) {
+      const left = e.screenX - diffX;
+      const top = e.screenY - diffY;
+      setStyles({ left, top });
+    }
+  };
+
+  const dragEnd = () => {
+    setDragging(false);
+  };
+  const handleClick = (objectDrone: any) => {
+    console.log(objectDrone);
+    setShowZoomImageId(objectDrone);
+    // Handle click logic here
+  };
+  return onClose ? (
+    <div
+      className="Dialog"
+      style={styles}
+      onMouseDown={dragStart}
+      onMouseMove={draggingHandler}
+      onMouseUp={dragEnd}
+    >
+      <div className="DialogTitle">
+        Detection Log
+        <FaWindowMinimize
+          className="closeButton"
+          onClick={() => {
+            setOnClose(false);
+          }}
+        />
+      </div>
+      <div className="Contents">
+        {detectionLogList.length > 0 ? (
+          <>
+            {detectionLogList.map((gett: any, index: number) => {
+              // Assuming `gett.buffer` is a Buffer object
+              // const base64Image = `data:image/png;base64,${Buffer.from(
+              //   //   gett.buffer.data
+              //   gett.imgBuffer
+              // ).toString("base64")}`;
+              // console.log(base64Image);
+
+              return (
+                <>
+                  <div
+                    className="LogDroneDetectDataContainer"
+                    key={index}
+                    onClick={() => {
+                      handleClick(gett);
+                    }}
+                  >
+                    {/* {console.log('thelog', gett.buffer)} */}
+                    <div className=" textContantContainer ">
+                      drone number {gett.droneId} detected
+                      <br />
+                      drone detection level is:
+                      {/* {gett.confLevel ? gett.confLevel : 0} */}
+                      {gett.confLevel ? gett.confLevel.toFixed(3) * 100 : 0}%
+                      <br />
+                      Alert in base: {gett.baseName ? gett.baseName : "Null"}
+                    </div>
+                    <div className="imgContantContainer">
+                      <img
+                        src={gett.imgBuffer}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                        }}
+                      />
+                    </div>
+                  </div>
+                </>
+              );
+            })}
+          </>
+        ) : (
+          <div
+            className="loader"
+            style={{ justifySelf: "center", marginTop: "70%" }}
+          ></div>
+        )}
+      </div>
+    </div>
+  ) : (
+    <div
+      className="MinimaizeDetectioLog"
+      style={styles}
+      onMouseDown={dragStart}
+      onMouseMove={draggingHandler}
+      onMouseUp={dragEnd}
+    >
+      <div className="DialogTitleMini">
+        Detection Log
+        <IoMdResize
+          className="closeButton"
+          onClick={() => {
+            setOnClose(true);
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default Dialog;

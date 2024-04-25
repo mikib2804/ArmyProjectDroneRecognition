@@ -161,6 +161,7 @@ export const fileToUpload = async (req: Request, res: Response) => {
     return res.status(200).send(dataFound);
   }
 
+
   export const removeFileFromMongo = async (req: Request, res: Response) => {
     console.log(req.params.fileId);
     const result = await FileModel.deleteOne({ _id: req.params.fileId});
@@ -171,3 +172,12 @@ export const fileToUpload = async (req: Request, res: Response) => {
       res.status(404).json({ message: 'Item not found' });
     }
   }
+
+  export const GetUserFiles = async (req: Request, res: Response) => {
+    console.log(req.params.userId);
+    const allFiles = await FileModel.find({ userId: req.params.userId});
+    console.log(allFiles);
+    return res.status(200).send(allFiles);
+  }
+
+  
