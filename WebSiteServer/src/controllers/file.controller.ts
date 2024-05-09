@@ -1,7 +1,6 @@
 import express, { Request, Response, NextFunction } from 'express';
 import { ClientModel } from "../models/Client";
 import {FileModel} from "../models/FileM";
-import {DtectionModel}from "../models/Dtections"
 import {TrackModel}from "../models/Tracking"
 
 const fs = require('fs');

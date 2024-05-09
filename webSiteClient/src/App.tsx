@@ -10,12 +10,12 @@ import {
 } from "react-router-dom";
 import Login from "./components/Login";
 import Register from "./components/Registr";
-import MainInfoScreen from "./components/MainInfoScreen";
 import "../src/css/App.css";
 import VideoLoadScreen from "./components/VideoLoadScreen";
 import PrivetRout from "./components/PrivetRout";
 import TestSocketIo from "./components/TestSocketIo";
 import WebSiteInspaction from "./components/WebSiteInspaction";
+import NotFound from "./components/NotFound";
 function App() {
   const [user, setUser] = useState(null);
 
@@ -40,6 +40,7 @@ function App() {
             }
           />
           <Route path="/reg" element={<Register />} />
+          <Route path="*" element={<NotFound />} />
           <Route path="/login" element={<Login />} />
           <Route path="/VideoPlay" element={<VideoLoadScreen />} />
           {/* <Route path="/ioSocket" element={<TestSocketIo />} /> */}

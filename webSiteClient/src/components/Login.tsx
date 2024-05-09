@@ -11,7 +11,8 @@ import Ownership from "./Ownership";
 //   }
 function Login() {
   const navigate = useNavigate();
-  const API_URL = "http://localhost:8000/zzz/clients/isIn";
+  const API_URL = process.env.NODE_JS_PATH;
+  // const API_URL = "http://localhost:8000/zzz/clients/isIn";
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -23,13 +24,20 @@ function Login() {
     console.log("my user: " + JSON.stringify(myNewUser));
     // setUser(myNewUser);
     setLoading(true);
-    axios
-      .post(API_URL, myNewUser)
+    axios({
+      method: "POST",
+      data: myNewUser,
+      withCredentials: false,
+      url: `${API_URL}/isIn`,
+    })
+      // axios
+      //   .post(`${API_URL}/isIn`, myNewUser)
       .then((response) => {
-        console.log("Response:", response.data);
-        if (response.data === "foundUser") {
+        console.log("Response:", response.data.message);
+        if (response.data.message === "foundUser") {
           localStorage.removeItem("name");
           localStorage.setItem("name", JSON.stringify(myNewUser));
+          localStorage.setItem("userId", JSON.stringify(response.data.userId));
           refreshPage("/ioSocket");
           return true;
         } else {

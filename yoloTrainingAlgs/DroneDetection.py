@@ -45,7 +45,9 @@ class DroneServer:
         # self.socketio.on_event('disconnectclient',self.stopyoloDetection)
 
     def handleClientRequest(self):
-        self.app.add_url_rule("/api/data/", "get_data", self.getSchema, methods=["GET"])
+        self.app.add_url_rule(
+            "/pyServer/data/", "get_data", self.getSchema, methods=["GET"]
+        )
 
     def getSchema(self):
         message = request.args.get("message")  # Get the message from the request

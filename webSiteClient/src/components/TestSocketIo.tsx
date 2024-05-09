@@ -62,7 +62,10 @@ function TestSocketIo() {
   const [index, setIndex] = useState<Position>();
   const [zoom, setZoom] = useState<number>();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const API_URL = "http://localhost:8000/zzz/clients";
+  const API_URL = process.env.NODE_JS_PATH;
+  console.log(process.env);
+
+  // const API_URL = "http://localhost:8000/zzz/clients";
   // io("http://localhost:5000");
   const [sockets, setSockets] = useState<Socket[]>([]);
   const [selectedOption, setSelectedOption] = useState<Option | undefined>();
@@ -76,16 +79,12 @@ function TestSocketIo() {
   const [frame, setframe] = useState<FrameAndFps>();
   const [currentSocket, setCurrentSocket] = useState<number>();
   const [markers, setMarkers] = useState<MarkerInter[]>([]);
-  // const [frames, setFrames] = useState<string[]>([]);
-  // var frames: string[] = [];
 
-  // const [idLst, setIdLst] = useState<number[]>([]);
   const [backehandData, setbackehandData] = useState([
     {
       _id: "12345",
     },
   ]);
-  // console.log(backehandData);
 
   useEffect(() => {
     async function start() {
@@ -173,7 +172,6 @@ function TestSocketIo() {
           forceNew: true,
         })
       );
-      // io(`http://localhost:5000/${cam._id}`)
       // Loop through each socket and add event listeners
       console.log("outinstate: ", camIdBaseNameVar);
       localsockets.forEach((socket: Socket, index: number) => {
@@ -186,7 +184,6 @@ function TestSocketIo() {
             if (TemDroneData.length > droneData.length) {
               setDroneData([...droneData, ...TemDroneData]);
             }
-            // positoionList;
             setframe({
               frame: "data:image/jpeg;base64," + data.frame,
               frameFps: data.fps,
@@ -227,10 +224,6 @@ function TestSocketIo() {
     [detectionLogList]
   );
   console.log(alertList);
-
-  // console.log("detectionLogList", detectionLogList);
-  // console.log(sockets);
-
   const handleClick = (e: any) => {
     const { lat, lng } = e.latlng;
     setMarkers([...markers, { lat, lng }]);
@@ -353,7 +346,6 @@ function TestSocketIo() {
     setAddCamButtonClicked(false);
     setCamDisplayButtonClicked(true);
   };
-  // console.log("cam out useeffect", camIdBaseName);
   const DisplayMarkerDrone = () => {
     //show animation of the drone
     let tempAlertlist: Option[] = [];
@@ -512,7 +504,7 @@ function TestSocketIo() {
             attributionControl={false}
           >
             <TileLayer
-              url="http://localhost:8000/zzz/clients/mapData/{z}/{x}/{y}.png" // Adjust the URL to match your server endpoint
+              url={API_URL + "/mapData/{z}/{x}/{y}.png"} // Adjust the URL to match your server endpoint
             />
             {/* placing zoom on the map and makeing that the map state is saved when clicking on the map container  */}
             {/* <RenderBaseZoom

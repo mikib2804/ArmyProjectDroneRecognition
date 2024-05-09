@@ -4,6 +4,9 @@ import { FaWindowMinimize } from "react-icons/fa";
 import { IoIosResize, IoMdResize } from "react-icons/io";
 import DataOfDrone from "./DataOfInterface/DataOfDrone";
 import ZoomedDetection from "./ZoomedDetection";
+import axios from "axios";
+import { DroneDetectionData } from "./DataOfInterface/AnalyzePage";
+import { log } from "console";
 
 interface DialogProps {
   show: boolean;
@@ -28,7 +31,11 @@ function Dialog(props: DialogProps) {
   const [onClose, setOnClose] = useState(true);
   const [diffX, setDiffX] = useState(0);
   const [diffY, setDiffY] = useState(0);
-
+  const [ishistory, setIsHistory] = useState(false);
+  const API_URL = process.env.NODE_JS_PATH;
+  const [droneDetectionData, setDroneDetectionData] = useState<
+    DroneDetectionData[]
+  >([]);
   const [dragging, setDragging] = useState(false);
   const [styles, setStyles] = useState<React.CSSProperties>({});
   useEffect(() => {}, [detectionLogList]);
@@ -38,6 +45,32 @@ function Dialog(props: DialogProps) {
     setDragging(true);
   };
 
+  const handleGetHistory = async () => {
+    setIsHistory(true);
+    const storedUserData = localStorage.getItem("userId");
+    let storedUserDataIdData = storedUserData?.replace(/"/g, "");
+    console.log("kyky", storedUserDataIdData);
+    const response = await axios.get(
+      `${API_URL}/getAllDetectionsByUser/${storedUserDataIdData}`
+    );
+    console.log("camId", response);
+    const newtempArray: DroneDetectionData[] = [];
+    response.data.forEach((item: any) => {
+      newtempArray.push({
+        droneDataId: item._id ? item._id : "null",
+        videoId: item.videoId,
+        originalname: item.originalname,
+        droneId: item.droneId,
+        // buffer: item.buffer,
+        confLevel: item.confLevel ? item.confLevel * 100 : 0,
+        x: item.xyxy[0],
+        y: item.xyxy[1],
+        w: item.xyxy[2],
+        h: item.xyxy[3],
+      });
+    });
+    setDroneDetectionData(newtempArray);
+  };
   const draggingHandler = (e: MouseEvent<HTMLDivElement>) => {
     if (dragging) {
       const left = e.screenX - diffX;
@@ -54,6 +87,8 @@ function Dialog(props: DialogProps) {
     setShowZoomImageId(objectDrone);
     // Handle click logic here
   };
+  console.log(ishistory);
+
   return onClose ? (
     <div
       className="Dialog"
@@ -71,58 +106,79 @@ function Dialog(props: DialogProps) {
           }}
         />
       </div>
-      <div className="Contents">
-        {detectionLogList.length > 0 ? (
-          <>
-            {detectionLogList.map((gett: any, index: number) => {
-              // Assuming `gett.buffer` is a Buffer object
-              // const base64Image = `data:image/png;base64,${Buffer.from(
-              //   //   gett.buffer.data
-              //   gett.imgBuffer
-              // ).toString("base64")}`;
-              // console.log(base64Image);
-
-              return (
-                <>
-                  <div
-                    className="LogDroneDetectDataContainer"
-                    key={index}
-                    onClick={() => {
-                      handleClick(gett);
-                    }}
-                  >
-                    {/* {console.log('thelog', gett.buffer)} */}
-                    <div className=" textContantContainer ">
-                      drone number {gett.droneId} detected
-                      <br />
-                      drone detection level is:
-                      {/* {gett.confLevel ? gett.confLevel : 0} */}
-                      {gett.confLevel ? gett.confLevel.toFixed(3) * 100 : 0}%
-                      <br />
-                      Alert in base: {gett.baseName ? gett.baseName : "Null"}
-                    </div>
-                    <div className="imgContantContainer">
-                      <img
-                        src={gett.imgBuffer}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                        }}
-                      />
-                    </div>
-                  </div>
-                </>
-              );
-            })}
-          </>
-        ) : (
-          <div
-            className="loader"
-            style={{ justifySelf: "center", marginTop: "70%" }}
-          ></div>
-        )}
+      <div className="option-Log">
+        <div
+          className="History-of-detection"
+          onClick={() => handleGetHistory()}
+        >
+          History
+        </div>
+        <div
+          className="liveData-of-detection"
+          onClick={() => {
+            console.log("kyky");
+            setIsHistory(false);
+          }}
+        >
+          liveData
+        </div>
       </div>
+      {!ishistory ? (
+        <div className="Contents">
+          {detectionLogList.length > 0 ? (
+            <>
+              {detectionLogList.map((gett: any, index: number) => {
+                // Assuming `gett.buffer` is a Buffer object
+                // const base64Image = `data:image/png;base64,${Buffer.from(
+                //   //   gett.buffer.data
+                //   gett.imgBuffer
+                // ).toString("base64")}`;
+                // console.log(base64Image);
+
+                return (
+                  <>
+                    <div
+                      className="LogDroneDetectDataContainer"
+                      key={index}
+                      onClick={() => {
+                        handleClick(gett);
+                      }}
+                    >
+                      {/* {console.log('thelog', gett.buffer)} */}
+                      <div className=" textContantContainer ">
+                        drone number {gett.droneId} detected
+                        <br />
+                        drone detection level is:
+                        {/* {gett.confLevel ? gett.confLevel : 0} */}
+                        {gett.confLevel ? gett.confLevel.toFixed(3) * 100 : 0}%
+                        <br />
+                        Alert in base: {gett.baseName ? gett.baseName : "Null"}
+                      </div>
+                      <div className="imgContantContainer">
+                        <img
+                          src={gett.imgBuffer}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </>
+                );
+              })}
+            </>
+          ) : (
+            <div
+              className="loader"
+              style={{ justifySelf: "center", marginTop: "70%" }}
+            ></div>
+          )}
+        </div>
+      ) : (
+        <div className="historyData"></div>
+      )}
     </div>
   ) : (
     <div

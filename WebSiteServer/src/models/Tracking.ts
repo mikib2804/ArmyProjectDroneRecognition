@@ -1,24 +1,44 @@
-import mongoose, { Schema, InferSchemaType } from "mongoose";
+import mongoose, { Schema, Document, InferSchemaType } from "mongoose";
+
+// Define interface for track document
+export interface ITrack extends Document {
+  videoId: string;
+  originalname: string;
+  droneId: string;
+  buffer: Buffer;
+  confLevel: number;
+  xyewh: {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  }[];
+  // DtectionsHistory: mongoose.Types.ObjectId[]; // If you plan to reference Detection documents
+}
 
 // Schema
 const trackSchema = new Schema(
-    {
-      videoId:{type:String},
-      originalname: { type: String },
-      droneId:{ type: String },
-      buffer: { type: Buffer },
-      confLevel: { type: Number },
-      xyewh: [{
+  {
+    videoId: { type: String },
+    originalname: { type: String },
+    droneId: { type: String },
+    buffer: { type: Buffer },
+    confLevel: { type: Number },
+    xyewh: [
+      {
         x: { type: Number },
         y: { type: Number },
         w: { type: Number },
         h: { type: Number },
-      }],
-      // DtectionsHistory: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Dtections' }],
-    },
-    { versionKey: false }
-  );
+      },
+    ],
+    // DtectionsHistory: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Dtections' }],
+  },
+  { versionKey: false }
+);
 
-export type Trackes = InferSchemaType<typeof trackSchema>;
+// Define type for the schema
+export type TrackModelType = ITrack & mongoose.Document;
 
-export const TrackModel = mongoose.model("Trackes", trackSchema);
+// Export the model
+export const TrackModel = mongoose.model<TrackModelType>("Trackes", trackSchema);

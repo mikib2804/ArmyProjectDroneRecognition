@@ -41,30 +41,15 @@ function DisplayCams(props: {
     positoionList,
     backehandData,
   } = props;
-  const API_URL = "http://localhost:8000/zzz/clients";
+  const API_URL = process.env.NODE_JS_PATH;
+  // const API_URL = "http://localhost:8000/zzz/clients";
   const [idLst, setIdLst] = useState<number[]>([]);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [socketInitializationDone, setsocketInitializationDone] =
     useState<boolean>(false);
   var TempidLst: number[] = [];
   var TemDroneData: DataOfDrone[] = [];
-  // useEffect(() => {
-  //   const handleClick = (event: MouseEvent) => {
-  //     handleReconnect();
-  //   };
 
-  //   const button = buttonRef.current;
-
-  //   if (button) {
-  //     button.addEventListener("click", handleClick);
-  //   }
-
-  //   return () => {
-  //     if (button) {
-  //       button.removeEventListener("click", handleClick);
-  //     }
-  //   };
-  // }, []);
   const showCamOnMap = async (baseName: string) => {
     const response = await axios.get(
       `${API_URL}/mapZindex?message=${encodeURIComponent(baseName)}`
@@ -86,39 +71,6 @@ function DisplayCams(props: {
         id: "65bf488772af4d8dde4714ab",
       },
     };
-    // socket.emit("client_video_message", message);
-    // if (!socketInitializationDone) {
-    //   setsocketInitializationDone(true);
-    //   socket.on("message_from_server", (newmessage) => {
-    //     // setReceivedMessage(message);
-    //     console.log(newmessage);
-    //   });
-    //   socket.on("video_chunk", (data) => {
-    //     // console.log(data);
-    //     // console.log("getting data");
-
-    //     if (data.track_ids) {
-    //       data.track_ids.map((ids: number, index: number) => {
-    //         if (!TempidLst.find((id) => id === ids)) {
-    //           TemDroneData.push({
-    //             droneId: data.track_ids[index],
-    //             confLevel: data.conf_levels[index],
-    //             imgBuffer: "data:image/jpeg;base64," + data.frame,
-    //             baseName: "",
-    //             // baseName: data.baseName
-    //           });
-    //           TempidLst.push(data.track_ids[index]);
-    //           console.log("droneData", droneData);
-    //           console.log("the idList", idLst);
-    //         }
-    //       });
-    //     }
-    //     setIdLst([...idLst, ...TempidLst]);
-    //     setDroneData([...droneData, ...TemDroneData]);
-
-    //     setframe("data:image/jpeg;base64," + data.frame);
-    //   });
-    // }
   };
   // console.log("data", droneData);
 

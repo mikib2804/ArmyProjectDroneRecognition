@@ -14,7 +14,8 @@ import { IoIosCheckmarkCircle } from "react-icons/io";
 
 function mainInfoScreen() {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const API_URL = "http://localhost:8000/zzz/clients";
+  const API_URL = process.env.NODE_JS_PATH;
+  // const API_URL = "http://localhost:8000/zzz/clients";
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   // const [vidId,setVidId]=useState('');

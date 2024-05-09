@@ -15,13 +15,14 @@ function WebSiteInspaction() {
   const [userData, setUserData] = useState<UserData[]>([]);
   const [camFileData, setCamFileData] = useState<CamFileData[]>([]);
   const [rowToDel, setRowToDel] = useState<boolean>(false);
+  const API_URL = process.env.NODE_JS_PATH;
 
   useEffect(() => {
     fetchData();
   }, []);
   const fetchData = useCallback(async () => {
     try {
-      const response = await axios.get(`http://localhost:8000/zzz/clients`);
+      const response = await axios.get(`${API_URL}`);
       response.data.forEach((item: UserData) => {
         setUserData((prevUserData: UserData[]) => [
           ...prevUserData,
@@ -41,9 +42,7 @@ function WebSiteInspaction() {
 
   const handleRowClick = async (index: number, row: UserData) => {
     // CamFileData
-    const response = await axios.get(
-      `http://localhost:8000/zzz/clients/userFiles/${row.userId}`
-    );
+    const response = await axios.get(`${API_URL}/userFiles/${row.userId}`);
     console.log(response);
     const newtempArray: CamFileData[] = [];
     response.data.forEach((item: any) => {
@@ -73,7 +72,7 @@ function WebSiteInspaction() {
 
   const removeUser = (userId: string) => {
     axios
-      .delete(`http://localhost:8000/zzz/clients/removeUser/${userId}`, {
+      .delete(`${API_URL}/removeUser/${userId}`, {
         data: { userId: userId },
       })
       .then((response) => {

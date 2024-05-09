@@ -1,5 +1,5 @@
 import express, { Request, Response } from "express";
-import { Client, ClientModel } from "../models/Client";
+import { IClient, ClientModel } from "../models/Client";
 import { ObjectId } from "mongoose";
 import { equal } from "assert";
 const bcrypt = require('bcrypt');
@@ -18,10 +18,12 @@ export const checkIfIsIn = async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Missing required parameters" });
   }
   const userFound=await ClientModel.findOne({ userName })
+  console.log('user id',userFound?._id);
+  
   if(userFound){
     if(await comparePassword(password, userFound.password)){
       console.log("found user already In");
-      return  res.status(201).json('foundUser');
+      return  res.status(200).json({ message: "foundUser",userId:userFound._id});
     }
     else{
       return res.status(200).json({ message: "NoUserfound" });
@@ -63,7 +65,7 @@ export const createClient = async (req: Request, res: Response) => {
   }
   const SameAcountNameUsers=await ClientModel.find({ userName })
   if(SameAcountNameUsers){
-    SameAcountNameUsers.map(async (user:Client,index:Number)=>{
+    SameAcountNameUsers.map(async (user:IClient,index:Number)=>{
       if(await hashPassword(user.password)==password){
         console.log("err");
         return res.json("alreadyIn");

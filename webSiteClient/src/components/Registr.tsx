@@ -9,7 +9,8 @@ function Register() {
   const [password, setPassword] = useState("");
   const [cinfirmPass, setcinfirmPass] = useState("");
   const [responses, setResponses] = useState("");
-  const API_URL = "http://localhost:8000/zzz/clients/addNew";
+  // const API_URL = "http://localhost:8000/zzz/clients/addNew";
+  const API_URL = process.env.NODE_JS_PATH;
   const navigate = useNavigate();
   const refreshPage = (nav: string) => {
     navigate(nav);
@@ -17,7 +18,7 @@ function Register() {
   const addUser = () => {
     const myNewUser = { password, userName };
     axios
-      .post(API_URL, myNewUser)
+      .post(`${API_URL}/addNew`, myNewUser)
       .then((response) => {
         console.log("Response:", response.data);
         setResponses(response.data);

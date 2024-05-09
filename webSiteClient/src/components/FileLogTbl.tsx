@@ -5,13 +5,14 @@ import DetectionLogTbl from "./DetectionLogTbl";
 
 function FileLogTbl(props: { camFileData: CamFileData[] }) {
   const { camFileData } = props;
+  const API_URL = process.env.NODE_JS_PATH;
   const [droneDetectionData, setDroneDetectionData] = useState<
     DroneDetectionData[]
   >([]);
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
   const handleRowClick = async (index: number, row: CamFileData) => {
     const response = await axios.get(
-      `http://localhost:8000/zzz/clients/getDetectionsById/${row.camId}`
+      `${API_URL}/getDetectionsById/${row.camId}`
     );
     console.log("camId", response);
     const newtempArray: DroneDetectionData[] = [];
