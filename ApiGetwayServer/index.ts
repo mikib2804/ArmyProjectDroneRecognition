@@ -46,5 +46,14 @@ const proxyBothServers = createProxyMiddleware(
 app.use(proxyBothServers);  
 // app.use(express.json());
 app.listen(port, () => {
+  console.log(`\
+ __  _________                 _           _   
+|  \\/  || ___ \\               (_)         | |  
+| .  . || |_/ /_ __  _ __ ___  _  ___  ___| |_ 
+| |\\/| || ___ \\ '_ \\| '__/ _ \\| |/ _ \\/ __| __|
+| |  | || |_/ / |_) | | | (_) | |  __/ (__| |_ 
+\\_|  |_/\____/| .__/|_|  \\___/| |\\___|\\___|\\__|
+              | |            _/ |              
+              |_|           |__/               `);
   console.log(`GATEWAY listening on port ${port}`);
 });

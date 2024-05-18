@@ -9,6 +9,7 @@ import FileLogTbl from "./FileLogTbl";
 import TopScreenTitle from "./TopScreenTitle";
 import Ownership from "./Ownership";
 import { MdClose } from "react-icons/md";
+import NavigationBar from "./NavigationBar";
 
 function WebSiteInspaction() {
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
@@ -89,9 +90,13 @@ function WebSiteInspaction() {
   };
   return (
     <>
+      <NavigationBar />
       {userData.length > 0 ? (
         <div className="Whole-page-container">
-          <TopScreenTitle displayText={"Program Data Inspaction"} />
+          <TopScreenTitle
+            displayText={"Program Data Inspaction"}
+            routTo={"returnToMainScreen"}
+          />
           <div className="display-data-container">
             <div className="table-container">
               <table>

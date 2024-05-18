@@ -3,45 +3,55 @@ import { BsPersonExclamation } from "react-icons/bs";
 import { useNavigate } from "react-router-dom";
 import { SidebarData } from "./SidebarData";
 import "../css/ProgramNav.css";
-import { GiHamburgerMenu } from "react-icons/gi";
-function LoginRout() {
+import { IoIosLogOut } from "react-icons/io";
+import { useNotification } from "./AlertFile";
+function LoginRout(props: { routTo: string }) {
+  const { routTo } = props;
   const [hidden, setHidden] = useState(true);
   const navigate = useNavigate();
+  const notify = useNotification();
   const refreshPage = (nav: string) => {
     navigate(nav);
+  };
+  const LogoutAction = () => {
+    localStorage.clear();
+    refreshPage(
+      SidebarData.find((item) => item.title === "LogOut")?.link ?? ""
+    );
+  };
+  const handleLogoutClick = () => {
+    notify("U sure u want to LogOut?", {
+      variant: "warning",
+      actionFunc: LogoutAction,
+      actionText: "OFC!",
+    });
+  };
+  const routAction = () => {
+    refreshPage(
+      SidebarData.find((item) => item.title === "DetectScreen")?.link ?? ""
+    );
   };
 
   return (
     <>
       <div className=" main-navContainer">
-        <div
-          id="returnTologin"
-          onMouseEnter={() => setHidden(false)}
-          onMouseLeave={() => setHidden(true)}
-        >
-          <GiHamburgerMenu />
-        </div>
-        {hidden ? (
-          <></>
+        {routTo == "returnTologin" ? (
+          <div
+            id="returnTologin"
+            onClick={() => {
+              handleLogoutClick();
+            }}
+          >
+            <IoIosLogOut />
+          </div>
         ) : (
           <div
-            className="NavOptions"
-            onMouseEnter={() => setHidden(false)}
-            onMouseLeave={() => setHidden(true)}
+            id="returnToMainScreen"
+            onClick={() => {
+              routAction();
+            }}
           >
-            {SidebarData.map((item, index) => {
-              return (
-                <li
-                  className="NavOptions-row"
-                  id={window.location.pathname == item.link ? "active" : ""}
-                  key={index}
-                  onClick={() => refreshPage(item.link)}
-                >
-                  <div id="DataNavOptions-title">{item.title}</div>
-                  <div id="DataNavOptions-icon">{item.icon}</div>
-                </li>
-              );
-            })}
+            <IoIosLogOut />
           </div>
         )}
       </div>

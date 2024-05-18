@@ -23,6 +23,15 @@ app.use(bodyParser.urlencoded({limit: '50mb', extended: true, parameterLimit: 10
 connectDB()
   .then(() => {
     const server= app.listen(port, () => {
+      console.log(`\
+      __  _________                 _           _   
+     |  \\/  || ___ \\               (_)         | |  
+     | .  . || |_/ /_ __  _ __ ___  _  ___  ___| |_ 
+     | |\\/| || ___ \\ '_ \\| '__/ _ \\| |/ _ \\/ __| __|
+     | |  | || |_/ / |_) | | | (_) | |  __/ (__| |_ 
+     \\_|  |_/\____/| .__/|_|  \\___/| |\\___|\\___|\\__|
+                   | |            _/ |              
+                   |_|           |__/               `);
       console.log(`Server is running on port ${port}`);
     });
     const io = require("socket.io")(server, {

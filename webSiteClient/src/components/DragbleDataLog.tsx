@@ -4,6 +4,7 @@ import { FaWindowMinimize } from "react-icons/fa";
 import { IoIosResize, IoMdResize } from "react-icons/io";
 import DataOfDrone from "./DataOfInterface/DataOfDrone";
 import ZoomedDetection from "./ZoomedDetection";
+import { Buffer } from "buffer";
 import axios from "axios";
 import { DroneDetectionData } from "./DataOfInterface/AnalyzePage";
 import { log } from "console";
@@ -38,7 +39,7 @@ function Dialog(props: DialogProps) {
   >([]);
   const [dragging, setDragging] = useState(false);
   const [styles, setStyles] = useState<React.CSSProperties>({});
-  useEffect(() => {}, [detectionLogList]);
+  useEffect(() => {}, [detectionLogList, setDetectionLogList]);
   const dragStart = (e: MouseEvent<HTMLDivElement>) => {
     setDiffX(e.screenX - (e.currentTarget.getBoundingClientRect().left || 0));
     setDiffY(e.screenY - (e.currentTarget.getBoundingClientRect().top || 0));
@@ -61,7 +62,8 @@ function Dialog(props: DialogProps) {
         videoId: item.videoId,
         originalname: item.originalname,
         droneId: item.droneId,
-        // buffer: item.buffer,
+        base: item.base,
+        buffer: item.buffer,
         confLevel: item.confLevel ? item.confLevel * 100 : 0,
         x: item.xyxy[0],
         y: item.xyxy[1],
@@ -88,7 +90,12 @@ function Dialog(props: DialogProps) {
     // Handle click logic here
   };
   console.log(ishistory);
-
+  const convertDataToUrl = (data: ArrayBuffer | Uint8Array) => {
+    const bufferData = new Uint8Array(data);
+    const blob = new Blob([bufferData], { type: "image/jpeg" });
+    const url = URL.createObjectURL(blob);
+    return url;
+  };
   return onClose ? (
     <div
       className="Dialog"
@@ -153,6 +160,12 @@ function Dialog(props: DialogProps) {
                         {gett.confLevel ? gett.confLevel.toFixed(3) * 100 : 0}%
                         <br />
                         Alert in base: {gett.baseName ? gett.baseName : "Null"}
+                        <button
+                          className="button-Alert-noticed blinking"
+                          onClick={() => {
+                            ("");
+                          }}
+                        ></button>
                       </div>
                       <div className="imgContantContainer">
                         <img
@@ -170,14 +183,59 @@ function Dialog(props: DialogProps) {
               })}
             </>
           ) : (
-            <div
-              className="loader"
-              style={{ justifySelf: "center", marginTop: "70%" }}
-            ></div>
+            <div className="Full-Contents-if-Loader">
+              <div className="loader" style={{ justifySelf: "center" }}></div>
+            </div>
           )}
         </div>
       ) : (
-        <div className="historyData"></div>
+        <div className="historyData">
+          {droneDetectionData.length > 0 ? (
+            <>
+              {droneDetectionData.map((gett: any, index: number) => {
+                const base64Image = convertDataToUrl(gett.buffer.data);
+                console.log(gett._id);
+
+                return (
+                  <>
+                    <div
+                      className="LogDroneDetectDataContainer"
+                      key={index}
+                      onClick={() => {
+                        handleClick(gett);
+                      }}
+                    >
+                      {/* {console.log('thelog', gett.buffer)} */}
+                      <div className=" textContantContainer ">
+                        drone number {gett.droneId} detected
+                        <br />
+                        drone detection level is:
+                        {/* {gett.confLevel ? gett.confLevel : 0} */}
+                        {gett.confLevel ? gett.confLevel.toFixed(3) * 100 : 0}%
+                        <br />
+                        Alert in base: {gett.base ? gett.base : "Null"}
+                      </div>
+                      <div className="imgContantContainer">
+                        <img
+                          src={base64Image}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </>
+                );
+              })}
+            </>
+          ) : (
+            <div className="Full-Contents-if-Loader">
+              <div className="loader" style={{ justifySelf: "center" }}></div>
+            </div>
+          )}
+        </div>
       )}
     </div>
   ) : (

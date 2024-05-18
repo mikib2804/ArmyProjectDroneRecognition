@@ -16,6 +16,7 @@ import {
 } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { Icon, latLng } from "leaflet";
+import { MdCameraswitch } from "react-icons/md";
 import "C:/misha/reactNodeJsWorks/ArmyProjectDroneRecognition/webSiteClient/src/css/mapStyle.css";
 import axios from "axios";
 import { BsCloudUpload } from "react-icons/bs";
@@ -38,6 +39,9 @@ import Statistics from "./Statistics";
 import LoginRout from "./NavigationRout";
 import ZoomedDetection from "./ZoomedDetection";
 import TopScreenTitle from "./TopScreenTitle";
+import NavigationBar from "./NavigationBar";
+import { TiMediaFastForward } from "react-icons/ti";
+import { useNotification } from "./AlertFile";
 
 const pointerIcon = new Icon({
   iconUrl: "src/components/images/pointerMap.png",
@@ -52,6 +56,8 @@ const detectionMarker = new Icon({
 let camIdBaseNameVar: string = "";
 function TestSocketIo() {
   const [droneData, setDroneData] = useState<DataOfDrone[]>([]);
+  const [clicked, setClicked] = useState<boolean>(false);
+  const notify = useNotification();
   const [documentation, setDocumentation] = useState("");
   const [activeContent, setActiveContent] = useState(true);
   const [addCamButtonClicked, setAddCamButtonClicked] = useState(true);
@@ -194,6 +200,10 @@ function TestSocketIo() {
           if (data.track_ids) {
             data.track_ids.map((ids: number, index: number) => {
               if (!!!TemDroneData.find((objid) => objid.droneId === ids)) {
+                notify("new drone detected!!", {
+                  variant: "warning",
+                  actionText: "ok!",
+                });
                 console.log(detectionLogList);
                 setAlertList((alertList) => [...alertList, data.baseName]);
                 TemDroneData.push({
@@ -346,7 +356,7 @@ function TestSocketIo() {
     setAddCamButtonClicked(false);
     setCamDisplayButtonClicked(true);
   };
-  const DisplayMarkerDrone = () => {
+  const DisplayMarkerDrone = useCallback(() => {
     //show animation of the drone
     let tempAlertlist: Option[] = [];
     positoionList.map((place: Option) => {
@@ -355,6 +365,8 @@ function TestSocketIo() {
         tempAlertlist.push(place);
       }
     });
+    console.log("tempAlertlist", tempAlertlist);
+
     return tempAlertlist.map((di, index: number) => {
       return (
         <Marker
@@ -389,111 +401,135 @@ function TestSocketIo() {
         </Marker>
       );
     });
-  };
+  }, [
+    alertList,
+    positoionList,
+    detectionMarker,
+    frame,
+    setframe,
+    droneData,
+    setDroneData,
+  ]);
   return (
     <>
       <div className="map-container">
-        <TopScreenTitle displayText={"108 Drone Detection Project"} />
-        <div className="cam-side-data">
-          <div className="buttonData">
-            <button
-              className={`add-cam-button ${
-                addCamButtonClicked ? "clicked" : ""
-              }`}
-              onClick={() => handleAddCamButtonClick()}
-            >
-              <BsCloudUpload />
-            </button>
-            <button
-              className={`inspact-cam-button ${
-                CamDisplaybuttonClicked ? "clicked" : ""
-              }`}
-              onClick={() => handleMapDisplayButtonClick()}
-            >
-              <GiCctvCamera />
-            </button>
-          </div>
-          {activeContent === true && (
-            <div className="content">
-              <div className="info-group">
-                <h2>Choose IAF Base</h2>
-                <div className="dropdown-container">
-                  <Select
-                    options={optionList}
-                    placeholder="Select Base"
-                    value={selectedOption}
-                    onChange={handleSelect}
-                    isSearchable={true}
-                    isMulti={false}
+        <NavigationBar />
+        <TopScreenTitle
+          displayText={"108 Drone Detection Project"}
+          routTo={"returnTologin"}
+        />
+        {clicked ? (
+          <div className="cam-side-data">
+            <div className="close-cam-menue">
+              <TiMediaFastForward onClick={() => setClicked(false)} />
+            </div>
+            <div className="buttonData">
+              <button
+                className={`add-cam-button ${
+                  addCamButtonClicked ? "clicked" : ""
+                }`}
+                onClick={() => handleAddCamButtonClick()}
+              >
+                <BsCloudUpload />
+              </button>
+              <button
+                className={`inspact-cam-button ${
+                  CamDisplaybuttonClicked ? "clicked" : ""
+                }`}
+                onClick={() => handleMapDisplayButtonClick()}
+              >
+                <GiCctvCamera />
+              </button>
+            </div>
+            {activeContent === true && (
+              <div className="content">
+                <div className="info-group">
+                  <h2>Choose IAF Base</h2>
+                  <div className="dropdown-container">
+                    <Select
+                      options={optionList}
+                      placeholder="Select Base"
+                      value={selectedOption}
+                      onChange={handleSelect}
+                      isSearchable={true}
+                      isMulti={false}
+                    />
+                  </div>
+                </div>
+                <div className="info-group">
+                  <label htmlFor="username">Add Reason:</label>
+                  <input
+                    className="TextInfo"
+                    type="text"
+                    id="username"
+                    name="username"
+                    required
+                    value={documentation}
+                    onChange={(e) => setDocumentation(e.target.value)}
+                  />
+                </div>
+                <div className="info-group">
+                  <label htmlFor="username">Camera Path/Port:</label>
+                  <button
+                    disabled={!documentation || !selectedOption}
+                    className="file-button"
+                    onClick={handleButtonClick}
+                  >
+                    <BsCloudUpload />
+                    <input
+                      name="file"
+                      type="file"
+                      onChange={handleFileChange}
+                      ref={fileInputRef}
+                      style={{ display: "none" }} // Hide the default file input
+                    />
+                  </button>
+                </div>
+              </div>
+            )}
+            {activeContent === false && (
+              <div id="content2" className="content">
+                <p style={{ color: "white" }}>Camera Display Bar.</p>
+                <div className="serach-Cam">
+                  <label htmlFor="username">Search For camera:</label>
+                  <input
+                    className="Cam-Info"
+                    placeholder="Enter Base here"
+                    type="text"
+                    id="username"
+                    name="username"
+                    required
+                    value={documentation}
+                    onChange={(e) => setDocumentation(e.target.value)}
+                  />
+                </div>
+                <div className="mapDisplay-Conatiner-big">
+                  <DisplayCams
+                    setIndex={setIndex}
+                    setZoom={setZoom}
+                    setclosed={setclosed}
+                    // setframe={setframe}
+                    setBackehandData={setbackehandData}
+                    setPositoionList={setPositoionList}
+                    setDroneData={setDroneData}
+                    documentation={documentation}
+                    droneData={droneData}
+                    positoionList={positoionList}
+                    // socket={socket}
+                    backehandData={backehandData}
                   />
                 </div>
               </div>
-              <div className="info-group">
-                <label htmlFor="username">Add Reason:</label>
-                <input
-                  className="TextInfo"
-                  type="text"
-                  id="username"
-                  name="username"
-                  required
-                  value={documentation}
-                  onChange={(e) => setDocumentation(e.target.value)}
-                />
-              </div>
-              <div className="info-group">
-                <label htmlFor="username">Camera Path/Port:</label>
-                <button
-                  disabled={!documentation || !selectedOption}
-                  className="file-button"
-                  onClick={handleButtonClick}
-                >
-                  <BsCloudUpload />
-                  <input
-                    name="file"
-                    type="file"
-                    onChange={handleFileChange}
-                    ref={fileInputRef}
-                    style={{ display: "none" }} // Hide the default file input
-                  />
-                </button>
-              </div>
-            </div>
-          )}
-          {activeContent === false && (
-            <div id="content2" className="content">
-              <p style={{ color: "white" }}>Camera Display Bar.</p>
-              <div className="serach-Cam">
-                <label htmlFor="username">Search For camera:</label>
-                <input
-                  className="Cam-Info"
-                  placeholder="Enter Base here"
-                  type="text"
-                  id="username"
-                  name="username"
-                  required
-                  value={documentation}
-                  onChange={(e) => setDocumentation(e.target.value)}
-                />
-              </div>
-              <div className="mapDisplay-Conatiner-big">
-                <DisplayCams
-                  setIndex={setIndex}
-                  setZoom={setZoom}
-                  setclosed={setclosed}
-                  // setframe={setframe}
-                  setBackehandData={setbackehandData}
-                  setPositoionList={setPositoionList}
-                  setDroneData={setDroneData}
-                  documentation={documentation}
-                  droneData={droneData}
-                  positoionList={positoionList}
-                  // socket={socket}
-                  backehandData={backehandData}
-                />
-              </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        ) : (
+          <div
+            className="cam-side-data-closed"
+            onClick={() => setClicked(true)}
+          >
+            <MdCameraswitch className="camera-icon" />
+          </div>
+        )}
         <div className="main-Map-Screen">
           <MapContainer
             className="map-display"
@@ -556,6 +592,10 @@ function TestSocketIo() {
       <ZoomedDetection
         showZoomImageId={showZoomImageId}
         setShowZoomImageId={setShowZoomImageId}
+        detectionLogList={detectionLogList}
+        setDetectionLogList={setDetectionLogList}
+        alertList={alertList}
+        setAlertList={setAlertList}
       />
       <Dialog
         showZoomImageId={showZoomImageId}

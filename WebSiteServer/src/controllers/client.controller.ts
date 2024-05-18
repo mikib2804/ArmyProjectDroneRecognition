@@ -1,7 +1,10 @@
 import express, { Request, Response } from "express";
 import { IClient, ClientModel } from "../models/Client";
+const mongoose = require('mongoose');
 import { ObjectId } from "mongoose";
 import { equal } from "assert";
+import sharp from 'sharp';
+import fs from 'fs';
 const bcrypt = require('bcrypt');
 
 async function comparePassword(password:string, hashedPassword:string) {
@@ -23,7 +26,7 @@ export const checkIfIsIn = async (req: Request, res: Response) => {
   if(userFound){
     if(await comparePassword(password, userFound.password)){
       console.log("found user already In");
-      return  res.status(200).json({ message: "foundUser",userId:userFound._id});
+      return  res.status(200).json({ message: "foundUser",userId:userFound._id,userRole:userFound.userRole});
     }
     else{
       return res.status(200).json({ message: "NoUserfound" });
@@ -138,3 +141,57 @@ export const deleteClient = (req: Request, res: Response) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+export const updateClientRole = async (req: Request, res: Response) => {
+  const clientID = req.params.id;
+  const newUserRole = req.params.newRole;
+  try {
+    const updatedClient = await ClientModel.findByIdAndUpdate(clientID, { userRole: newUserRole })
+    res.status(200).json(updatedClient);
+  } catch (error) {
+    res.status(500).json({ error: "Internal server error user dont updated" });
+  }
+}
+
+export const updateClientProfileImage = async (req: Request, res: Response) => {
+  console.log('hellohello');
+  
+  const clientID = req.params.id;
+  console.log('the id is ', clientID);
+  
+  const file = req.file;
+  console.log(req.file);
+  
+  try {
+    if (req.file) {
+      const imageBuffer = fs.readFileSync(req.file.path);
+      console.log('imageBuffer', imageBuffer);
+      const updatedClient = await ClientModel.findByIdAndUpdate(
+        clientID,
+        { profileImage: imageBuffer },
+        { new: true }
+      );
+      
+      if (updatedClient) {
+        // Remove the temporary file after updating the client
+        fs.unlinkSync(req.file.path);
+        res.status(200).json(updatedClient);
+      } else {
+        res.status(404).json({ error: "Client not found" });
+      }
+    } else {
+      res.status(400).json({ error: "No file uploaded" });
+    }
+  } catch (error) {
+    console.error('Error updating client profile image:', error);
+    res.status(500).json({ error: "Internal server error, failed to update profile image" });
+  }
+};
+export const getUserprofileImage = async (req: Request, res: Response) => {
+  const clientID = req.params.id;
+  try {
+    const clientsImage = await ClientModel.findById(clientID, { profileImage: 1, _id: 0 });
+    res.status(200).json(clientsImage);
+  } catch (error) {
+    res.status(500).json({ error: "Internal server error user dont updated" });
+  }
+}

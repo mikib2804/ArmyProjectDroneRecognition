@@ -14,7 +14,25 @@ background-color: white;
   z-index: 1;
   width: 41rem;
   height: 25rem;
+  z-index: 100;
 }
 .zoomDroneData{
     color: black;
+}
+.checked-frame{
+  width: 10%;
+  height: 10%;
+  border-radius: 8px;
+  cursor: pointer;
+  background-color:#323f52;
+  color: white;
+}
+.image-Detection{
+  border-radius: 5px;
+}
+.checked-frame:hover{
+  width: 10.5%;
+}
+.checked-frame-icon{
+  font-size: 20px;
 }

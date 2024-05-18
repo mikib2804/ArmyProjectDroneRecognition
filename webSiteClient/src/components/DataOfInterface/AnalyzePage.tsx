@@ -23,8 +23,9 @@ export interface DroneDetectionData {
   droneDataId: string;
   videoId: string;
   originalname: string;
+  base: string;
   droneId: number;
-  // buffer: Buffer;
+  buffer: Buffer;
   confLevel: number;
   x: number;
   y: number;

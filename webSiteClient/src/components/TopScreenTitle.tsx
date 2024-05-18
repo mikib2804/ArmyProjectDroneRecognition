@@ -1,8 +1,8 @@
 import React from "react";
 import LoginRout from "./NavigationRout";
 
-function TopScreenTitle(props: { displayText: string }) {
-  const { displayText } = props;
+function TopScreenTitle(props: { displayText: string; routTo: string }) {
+  const { displayText, routTo } = props;
   return (
     <div className="top-Map-Screen-titel">
       <div className="map-image-container">
@@ -20,7 +20,7 @@ function TopScreenTitle(props: { displayText: string }) {
       <div className="map-text-container">
         <h1 className="map-text-title">{displayText}</h1>
       </div>
-      <LoginRout />
+      <LoginRout routTo={routTo} />
     </div>
   );
 }

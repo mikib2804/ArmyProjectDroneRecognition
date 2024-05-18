@@ -3,14 +3,15 @@ import "../../src/css/Login.css";
 import { AiOutlineUserAdd } from "react-icons/ai";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Dispatch, SetStateAction } from "react";
 import Ownership from "./Ownership";
+import { useNotification } from "./AlertFile";
 // interface IProps {
 //     user:any;
 //     setUser?: Dispatch<SetStateAction<any>>;
 //   }
 function Login() {
   const navigate = useNavigate();
+  const notify = useNotification();
   const API_URL = process.env.NODE_JS_PATH;
   // const API_URL = "http://localhost:8000/zzz/clients/isIn";
   const [userName, setUserName] = useState("");
@@ -38,10 +39,19 @@ function Login() {
           localStorage.removeItem("name");
           localStorage.setItem("name", JSON.stringify(myNewUser));
           localStorage.setItem("userId", JSON.stringify(response.data.userId));
+          localStorage.setItem("role", JSON.stringify(response.data.userRole));
+          notify("loggin was successful", {
+            variant: "success",
+            actionText: "done!",
+          });
           refreshPage("/ioSocket");
           return true;
         } else {
-          alert("user or password arent correct");
+          notify("user or password arent correct", {
+            variant: "error",
+            actionText: "done!",
+          });
+          // alert("user or password arent correct");
           return false;
         }
       })

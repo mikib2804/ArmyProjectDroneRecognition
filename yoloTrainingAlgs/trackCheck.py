@@ -9,13 +9,18 @@ import json
 from termcolor import colored
 import base64
 from flask import Flask, render_template, request
+import torch
+import numpy as np
 
 
 class DroneTracker:
 
     def __init__(self, parentObj, video_path, video_name, fileId):
+        # normal function to run on cpu
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        print(rf"printing {device} ")
         self.model_path = os.path.join("runs", "detect", "train", "weights", "best.pt")
-        self.model = YOLO(self.model_path)
+        self.model = YOLO(self.model_path).to(device)
         self.fileId = fileId
         self.path_Video = video_path
         # self.cap = cv2.VideoCapture(video_path)
@@ -80,7 +85,7 @@ class DroneTracker:
             obj = MongoUpdateFile(
                 self.fileId, video_name, "png", binary_data, confBy, box
             )
-            obj.addNewDroneById(counter)
+            obj.addNewDroneById(counter)  # this is the problem here
         file_object.write(f"{str(box)}\n")
         file_object.write(str(confLevel))
         file_object.close()
@@ -196,7 +201,24 @@ class DroneTracker:
             if success and self.parentObj.running_flag:
                 results = self.model.track(frame, persist=True, show=False)
                 boxes = results[0].boxes.xywh.cpu()
+                # makes the program avoid all the algorithems if not detected
                 if results[0].boxes.id == None:
+                    annotated_frame = frame.copy()
+                    _, buffer = cv2.imencode(".jpg", annotated_frame)
+                    track_ids = []
+                    conf_levels = []
+                    frame_base64 = base64.b64encode(buffer.tobytes()).decode("utf-8")
+                    socket.emit(
+                        "video_chunk",
+                        {
+                            "frame": frame_base64,
+                            "track_ids": track_ids,
+                            "conf_levels": conf_levels,
+                            "baseName": baseName,
+                            "fps": frame_rate,
+                        },
+                        namespace=toNameSpace,
+                    )
                     continue
                 track_ids = results[0].boxes.id.int().cpu().tolist()
                 self.class_names.append(results[0].names[0])

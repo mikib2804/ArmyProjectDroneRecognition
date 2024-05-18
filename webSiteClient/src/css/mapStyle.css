@@ -188,6 +188,39 @@
     background-color: rgb(67, 87, 117);
     
 }
+.cam-side-data-closed {
+    width: 1.5%;
+    height: 6%;
+    z-index: 1;
+    position: fixed;
+    margin-right: 0;
+    border: solid rgb(94, 103, 117) 2px;
+    right: 0;
+    background-color: rgb(94, 103, 117);
+    margin-top: 5%;
+    background-color: rgb(67, 87, 117);
+    border-top-left-radius: 10px;
+    border-bottom-left-radius: 10px;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    color: white;
+    cursor: pointer;
+  }
+  .cam-side-data-closed:hover{
+    width: 1.7%;
+  }
+  .camera-icon{
+    padding-left: 4px;
+  }
+  .close-cam-menue{
+    color: white;
+    cursor: pointer;
+    margin-left: 5px;
+  }
+  .close-cam-menue:hover{
+    margin-left: 7px;
+  }
 .buttonData{
     height: 8%;
     width: 100%;
@@ -328,8 +361,10 @@
     border-bottom: 2px solid white;
     border-top: 2px solid white;
     cursor: pointer;
+    z-index: 1;
 }
 .statisticsData:hover{
     width: 4.5%;
     height: 5.5%;
 }
+.leaflet-control-container { position: absolute; margin-left: 10%; } 

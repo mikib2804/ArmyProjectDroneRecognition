@@ -31,22 +31,35 @@ class MongoUpdateFile:
         )
 
     def addNewDroneById(self, droneId):
+
         new_object = {
             "videoId": str(self.global_fileid),
             "originalname": self.global_originalname,
+            "base": "",
             "droneId": droneId,
             "buffer": self.global_buffer,
             "confLevel": self.global_confLevel,
             "xyxy": self.global_xyxy,
         }
-        MongoUpdateFile.Trackesdb.insert_one(new_object)
-        findUpdateId = MongoUpdateFile.Trackesdb.find_one(
-            {"videoId": str(self.global_fileid)}
+
+        # print("newwwww", new_object)
+        result = MongoUpdateFile.Trackesdb.insert_one(new_object)
+        # findUpdateId = MongoUpdateFile.Trackesdb.find_one(
+        #     {"videoId": str(self.global_fileid)}
+        # )
+        findDetectionBase = MongoUpdateFile.filesDb.find_one(
+            {"_id": ObjectId(self.global_fileid)}
         )
-        print(findUpdateId["_id"])
+        # print("baseeeee", findDetectionBase["base"])  # videoId ["_id"]
+        MongoUpdateFile.Trackesdb.update_one(
+            {"_id": result.inserted_id},
+            # {"$push": {"DtectionsHistory": findUpdateId["_id"]}},
+            {"$set": {"base": findDetectionBase["base"]}},
+        )
         MongoUpdateFile.filesDb.update_one(
             {"_id": self.global_fileid},
-            {"$push": {"DtectionsHistory": findUpdateId["_id"]}},
+            # {"$push": {"DtectionsHistory": findUpdateId["_id"]}},
+            {"$push": {"DtectionsHistory": result.inserted_id}},
         )
 
     def saveVideoData(self):
@@ -54,6 +67,7 @@ class MongoUpdateFile:
             "videoId": self.global_fileid,
             "originalname": self.global_originalname,
             "mimetype": self.global_mimetype,
+            "base": "",
             "buffer": self.global_buffer,
             "confLevel": self.global_confLevel,
             "xyxy": self.global_xyxy,

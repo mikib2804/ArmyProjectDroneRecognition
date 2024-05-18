@@ -12,7 +12,7 @@ export const SidebarData = [
   },
 
   {
-    title: "Data Inspaction",
+    title: "DataInspection",
     icon: <BsClipboard2DataFill />,
     link: "/WebSiteInspaction",
   },

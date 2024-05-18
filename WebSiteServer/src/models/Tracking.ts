@@ -5,6 +5,7 @@ export interface ITrack extends Document {
   videoId: string;
   originalname: string;
   droneId: string;
+  baseName:string;
   buffer: Buffer;
   confLevel: number;
   xyewh: {
@@ -23,6 +24,7 @@ const trackSchema = new Schema(
     originalname: { type: String },
     droneId: { type: String },
     buffer: { type: Buffer },
+    baseName:{ type: String },
     confLevel: { type: Number },
     xyewh: [
       {

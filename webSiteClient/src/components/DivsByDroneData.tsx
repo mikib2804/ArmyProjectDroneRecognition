@@ -45,10 +45,7 @@ function DivsByDroneData(props: {
           })}
         </>
       ) : (
-        <div
-          className="loader"
-          style={{ justifySelf: "center", marginTop: "70%" }}
-        ></div>
+        <div className="loader" style={{ justifySelf: "center" }}></div>
       )}
     </>
   );
