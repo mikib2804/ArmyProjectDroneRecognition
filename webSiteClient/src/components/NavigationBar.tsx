@@ -95,15 +95,15 @@ const NavigationBar: React.FC = () => {
     );
   };
   const checkUserRole = () => {
-    console.log("hello12234566");
-
     const userRole = localStorage.getItem("role");
-    if (!userRole) {
+    console.log("userRole", userRole);
+    if (userRole === "false" || userRole === null) {
+      //!!makes string boolean to actual bool
       notify("U dont have the permition to this", {
         variant: "warning",
         actionText: "ok!",
       });
-    } else {
+    } else if (userRole === "true") {
       notify("welcome admin!", {
         variant: "success",
         actionFunc: moveTOOnlyAdminScreen,
@@ -209,13 +209,20 @@ const NavigationBar: React.FC = () => {
                       className="IconContant_icon"
                       src="src\components\images\userImg.png"
                       alt="usericon"
+                      onClick={() => handleClick()}
                     />
-                    <div
+                    {/* <div
                       className={`edit-icon ${clicked ? "clicked" : ""}`}
                       onClick={() => handleClick()}
                     >
                       {" "}
                       <BiSolidEditAlt />
+                    </div> */}
+                    <div className="icon-wrapper">
+                      <BiSolidEditAlt
+                        className="icon"
+                        onClick={() => handleClick()}
+                      />
                     </div>
                   </div>
                 </>

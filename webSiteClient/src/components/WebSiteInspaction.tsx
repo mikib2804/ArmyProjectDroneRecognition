@@ -9,7 +9,6 @@ import FileLogTbl from "./FileLogTbl";
 import TopScreenTitle from "./TopScreenTitle";
 import Ownership from "./Ownership";
 import { MdClose } from "react-icons/md";
-import NavigationBar from "./NavigationBar";
 
 function WebSiteInspaction() {
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
@@ -90,7 +89,6 @@ function WebSiteInspaction() {
   };
   return (
     <>
-      <NavigationBar />
       {userData.length > 0 ? (
         <div className="Whole-page-container">
           <TopScreenTitle
@@ -147,7 +145,7 @@ function WebSiteInspaction() {
               </table>
             </div>
           </div>
-          <Ownership colorcondition="white" />
+          {/* <Ownership colorcondition="white" /> */}
         </div>
       ) : null}
     </>

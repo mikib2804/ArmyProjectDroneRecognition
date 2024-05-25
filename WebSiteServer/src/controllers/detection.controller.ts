@@ -11,8 +11,8 @@ import { log } from "console";
 // export const getAllDetectionsByfile = async (req: Request, res: Response) => {
 //     try {
 //         console.log(typeof req.params.camId);
-//         const allFiles = await TrackModel.find({videoId:new ObjectId("65e7618ea6f22a8c995f282f")})
-//         // const allFiles = await TrackModel.find({ videoId: ObjectId(req.params.camId) });
+//         // const allFiles = await TrackModel.find({videoId:new ObjectId("65e7618ea6f22a8c995f282f")})
+//         const allFiles = await TrackModel.find({ videoId: ObjectId(req.params.camId) });
 //         console.log(allFiles);
         
 //         // Further processing
@@ -24,7 +24,10 @@ import { log } from "console";
 //   }
   export const getAllDetectionsByfile = async (req: Request, res: Response) => {
     console.log(req.params.camId);
-    const allDetctions = await TrackModel.find({ videoId: req.params.camId.toString()}).limit(30);//limits the get data to only top 30
+    // const allDetctions = await TrackModel.find({ videoId: req.params.camId.toString()}).limit(10);//limits the get data to only top 30
+    const allDetctions = await TrackModel.find({ videoId: req.params.camId.toString() })
+                                      .select('-buffer')
+                                      .limit(10);
     console.log(allDetctions);
     return res.status(200).send(allDetctions);
   }

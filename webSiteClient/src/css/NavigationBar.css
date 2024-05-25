@@ -77,7 +77,9 @@ url('https://fonts.googleapis.com/css2?family=Karantina&family=Young+Serif&displ
   color: white;
   font-family: Georgia, 'Times New Roman', Times, serif;
   border-radius: 8px;
-  
+  white-space: nowrap;
+  overflow: hidden;           /* Hides the overflow text */
+  text-overflow: ellipsis;
 }
 
 .LeftBarList #active .row{
@@ -188,10 +190,12 @@ url('https://fonts.googleapis.com/css2?family=Karantina&family=Young+Serif&displ
 } */
 .IconContant_icon{
   height: 90%;
-  width: 55%;
+  width: 42%;
   border-radius: 50%;
   cursor: pointer;
   transition: filter 0.3s ease;
+
+ 
 }
 
 /* .IconContant_icon:hover{
@@ -220,7 +224,7 @@ url('https://fonts.googleapis.com/css2?family=Karantina&family=Young+Serif&displ
 .icon {
   color: white; /* Change the color of the icon */
   font-size: 24px; /* Adjust the size of the icon */
-
+  
 }
 .icon-wrapper:hover ~ .IconContant_icon {
   filter: blur(10px);

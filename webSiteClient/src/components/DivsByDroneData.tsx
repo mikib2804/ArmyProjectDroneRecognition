@@ -1,5 +1,5 @@
 import DataOfDrone from "../components/DataOfInterface/DataOfDrone";
-
+import "../css/DivsByDroneData.css";
 import { useEffect } from "react";
 import SizedDetection from "./SizedDetection";
 function DivsByDroneData(props: {
@@ -45,7 +45,9 @@ function DivsByDroneData(props: {
           })}
         </>
       ) : (
-        <div className="loader" style={{ justifySelf: "center" }}></div>
+        <div className="detect-log-loader">
+          <div className="loader" style={{ justifySelf: "center" }}></div>
+        </div>
       )}
     </>
   );

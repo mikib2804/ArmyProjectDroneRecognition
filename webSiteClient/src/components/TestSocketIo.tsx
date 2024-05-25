@@ -564,8 +564,19 @@ function TestSocketIo() {
                   }}
                 >
                   <Popup className="fullscreen-popup">
-                    <div className="popup-Title-text">
-                      Camera {marker.label} configuration
+                    <div className="fullscreen-popup-Title">
+                      <div id="fpsDisplay"> {frame?.frameFps}fps</div>
+                      <div className="popup-Title-text">
+                        Camera {marker.label} configuration
+                      </div>
+                      <DownloadComponent
+                        basename={marker.label}
+                        droneData={
+                          droneData[0]?.baseName != camIdBaseNameVar
+                            ? []
+                            : droneData
+                        }
+                      />
                     </div>
 
                     <StreamVideoDiv
@@ -575,7 +586,11 @@ function TestSocketIo() {
                       frame={frame!}
                       setframe={setframe}
                       setDroneData={setDroneData}
-                      droneData={droneData}
+                      droneData={
+                        droneData[0]?.baseName != camIdBaseNameVar
+                          ? []
+                          : droneData
+                      }
                       // setCamIdBaseName={setCamIdBaseName}
                     />
                     {/* <button className='returnButton' onClick={()=>handleDisconnect()}><FaMapLocationDot /></button> */}

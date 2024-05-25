@@ -96,6 +96,23 @@ function Dialog(props: DialogProps) {
     const url = URL.createObjectURL(blob);
     return url;
   };
+  const makeANumber = (confLevel: any) => {
+    const numberValue = Number(confLevel * 100);
+    if (isNaN(numberValue)) {
+      throw new Error("Invalid number value");
+    }
+    // Convert to string with three decimal places
+    let formattedString = numberValue.toFixed(3);
+
+    // Use regex to ensure three digits after the decimal point
+    const regex = /^(\d+\.\d{3})\d*$/;
+    const match = formattedString.match(regex);
+    if (match) {
+      formattedString = match[1];
+    }
+
+    return formattedString;
+  };
   return onClose ? (
     <div
       className="Dialog"
@@ -157,7 +174,8 @@ function Dialog(props: DialogProps) {
                         <br />
                         drone detection level is:
                         {/* {gett.confLevel ? gett.confLevel : 0} */}
-                        {gett.confLevel ? gett.confLevel.toFixed(3) * 100 : 0}%
+                        {gett.confLevel ? makeANumber(gett.confLevel) : 0}
+                        %
                         <br />
                         Alert in base: {gett.baseName ? gett.baseName : "Null"}
                         <button
@@ -202,7 +220,7 @@ function Dialog(props: DialogProps) {
                       className="LogDroneDetectDataContainer"
                       key={index}
                       onClick={() => {
-                        handleClick(gett);
+                        // handleClick(gett);
                       }}
                     >
                       {/* {console.log('thelog', gett.buffer)} */}
@@ -211,7 +229,7 @@ function Dialog(props: DialogProps) {
                         <br />
                         drone detection level is:
                         {/* {gett.confLevel ? gett.confLevel : 0} */}
-                        {gett.confLevel ? gett.confLevel.toFixed(3) * 100 : 0}%
+                        {gett.confLevel ? gett.confLevel.toFixed(3) : 0}%
                         <br />
                         Alert in base: {gett.base ? gett.base : "Null"}
                       </div>
